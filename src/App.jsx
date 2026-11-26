@@ -1,12 +1,26 @@
-import React from 'react'
-import Home from './pages/Home'
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-const App = () => {
+import Nav from "./components/Nav";
+import Home from "./pages/Home";
+import About from "./pages/About";
+import Men from "./pages/Men";
+import Women from "./pages/Women";
+
+import "./App.css";
+
+function App() {
   return (
-    <div>
-      < Home />
-    </div>
-  )
+    <BrowserRouter>
+      <Nav />
+
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/men" element={<Men />} />
+        <Route path="/women" element={<Women />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
-export default App
+export default App;
