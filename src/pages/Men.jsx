@@ -1,5 +1,5 @@
 import React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const products = [
   {
@@ -17,7 +17,7 @@ const products = [
     price: 1999,
     category: "Jackets",
     image:
-      "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?auto=format&fit=crop&w=700&q=80",
+      "https://i5.walmartimages.com/seo/LZLER-Casual-Jean-Jacket-for-Men-Ripped-Sports-Denim-Jacket_0799aa83-e35d-40ff-b3e2-726ea0d4954e.11ff1ba184b2dfbe3bf77f49073a7404.jpeg",
     tag: "NEW",
   },
   {
@@ -34,8 +34,7 @@ const products = [
     name: "Oversized Black Tee",
     price: 999,
     category: "T-Shirts",
-    image:
-      "https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=700&q=80",
+    image: "https://m.media-amazon.com/images/I/61bmh1Cd2xL._SY445_.jpg",
     tag: "TRENDING",
   },
   {
@@ -53,7 +52,7 @@ const products = [
     price: 1599,
     category: "Trousers",
     image:
-      "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=700&q=80",
+      "https://assets.myntassets.com/w_200,q_50,,dpr_3,fl_progressive,f_webp/assets/images/2025/DECEMBER/17/VRi69DH2_34c1939a1b364fb6a96cf75380a99445.jpg",
     tag: "",
   },
   {
@@ -61,8 +60,7 @@ const products = [
     name: "Urban Streetwear Hoodie",
     price: 1799,
     category: "Jackets",
-    image:
-      "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=700&q=80",
+    image: "https://m.media-amazon.com/images/I/81uLnx0EOPL._AC_UY350_.jpg",
     tag: "POPULAR",
   },
   {
@@ -70,13 +68,32 @@ const products = [
     name: "Premium Casual Shirt",
     price: 1499,
     category: "Shirts",
-    image:
-      "https://images.unsplash.com/photo-1603252110481-7ba873bf42ab?auto=format&fit=crop&w=700&q=80",
+    image: "https://m.media-amazon.com/images/I/71ALT3W5qHL._AC_UY1100_.jpg",
     tag: "",
   },
 ];
 
 const Men = () => {
+  const [backendProducts, setBackendProducts] = useState([]);
+
+  useEffect(() => {
+    fetch("http://localhost:5000/api/products")
+      .then((response) => response.json())
+      .then((data) => {
+        const collection = data
+          .filter((product) => product.category === "Men")
+          .map((product) => ({
+            ...product,
+            category: product.subcategory || product.category,
+            image: product.image?.startsWith("http")
+              ? product.image
+              : `http://localhost:5000${product.image}`,
+          }));
+
+        setBackendProducts(collection);
+      })
+      .catch((error) => console.error("Products error:", error));
+  }, []);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [cartCount, setCartCount] = useState(0);
 
