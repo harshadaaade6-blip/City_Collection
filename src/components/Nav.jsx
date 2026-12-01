@@ -54,11 +54,17 @@ const Nav = () => {
             </li>
 
             <li className="nav-item">
-              <a className="nav-link" href="#kids">
-                Kids
-              </a>
+              <li className="nav-item">
+                <Link className="nav-link" to="/kids">
+                  Kids
+                </Link>
+              </li>
             </li>
-
+            <li className="nav-item">
+              <Link className="nav-link" to="/seller/login">
+                Seller
+              </Link>
+            </li>
             <li className="nav-item">
               <a className="nav-link new-arrivals" href="#new-arrivals">
                 New Arrivals

@@ -1,5 +1,5 @@
 import React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const products = [
   {
@@ -77,6 +77,26 @@ const products = [
 ];
 
 const Women = () => {
+  const [backendProducts, setBackendProducts] = useState([]);
+
+  useEffect(() => {
+    fetch("http://localhost:5000/api/products")
+      .then((response) => response.json())
+      .then((data) => {
+        const collection = data
+          .filter((product) => product.category === "Women")
+          .map((product) => ({
+            ...product,
+            category: product.subcategory || product.category,
+            image: product.image?.startsWith("http")
+              ? product.image
+              : `http://localhost:5000${product.image}`,
+          }));
+
+        setBackendProducts(collection);
+      })
+      .catch((error) => console.error("Products error:", error));
+  }, []);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [cartCount, setCartCount] = useState(0);
 
