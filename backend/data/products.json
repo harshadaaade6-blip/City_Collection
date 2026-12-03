@@ -1,5 +1,29 @@
 [
   {
+    "id": "01845aed-f44b-4784-95de-3456f8427130",
+    "name": "Dress",
+    "description": "",
+    "price": 1000,
+    "category": "Women",
+    "stock": 5,
+    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVkxwPgzJq96uMldutjoQEmqFnPI-sbeTKQAMPedVe2fINtMsZRP_8N8Ex&s=10",
+    "tag": "BESTSELLER",
+    "createdAt": "2026-12-03T07:29:12.779Z",
+    "subcategory": "Dresses"
+  },
+  {
+    "id": "5a14871b-b1dd-49f4-bf78-3921169ba83e",
+    "name": "Men's Graphic Print Loose Fit T-shirt",
+    "description": "Made from good quality cotton, this easygoing Levis green t-shirt is perfect to add to your casual collection. Features a crew neck and a graphic pattern.\r\n\r\n1. The loose fit provides comfort all day long\r\n2. Layer it with our shirts or wear it with our pair of 511 jeans",
+    "price": 500,
+    "category": "Men",
+    "stock": 5,
+    "image": "https://levi.in/cdn/shop/files/A79000059_01_Elevated.jpg?v=1754230913",
+    "tag": "SALE",
+    "createdAt": "2026-12-03T07:24:13.819Z",
+    "subcategory": "T-Shirts"
+  },
+  {
     "id": "c463208c-b947-4d2d-8eb6-32b9cd7515dc",
     "name": "Tiered Floral Chiffon Skirt",
     "description": "Drive high retail margins with this chic Korean-style floral midi skirt featuring delicate tiered ruffling, an asymmetrical layered hem, and a comfortable high-waisted fit. Crafted from lightweight, breathable imported floral chiffon with a soft full-length inner lining, this versatile bottom wear piece delivers the breezy aesthetic modern boutique customers love. Secure outstanding profit margins with this fast-moving, ready-to-ship commercial inventory perfect for fashion retailers and online stores.\r\n\r\n",

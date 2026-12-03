@@ -19,7 +19,7 @@ const SellerLogin = () => {
 
     try {
       const data = await loginSeller({
-        email,
+        email: email.trim().toLowerCase(),
         password,
       });
 

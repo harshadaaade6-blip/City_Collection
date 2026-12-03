@@ -8,6 +8,7 @@ const router = express.Router();
 
 const sellerFile = path.join(__dirname, "../data/seller.json");
 
+// READ SELLER DATA
 function readSeller() {
   if (!fs.existsSync(sellerFile)) {
     fs.writeFileSync(sellerFile, "null");
@@ -16,25 +17,15 @@ function readSeller() {
   return JSON.parse(fs.readFileSync(sellerFile, "utf8"));
 }
 
+// SAVE SELLER DATA
 function saveSeller(seller) {
   fs.writeFileSync(sellerFile, JSON.stringify(seller, null, 2));
 }
 
-// REGISTER
+// REGISTER SELLER
 router.post("/register", async (req, res) => {
   try {
-    const { name, email, password, setupKey } = req.body;
-
-    const expectedSetupKey = process.env.SELLER_SETUP_KEY?.trim();
-    if (
-      typeof setupKey !== "string" ||
-      !expectedSetupKey ||
-      setupKey.trim() !== expectedSetupKey
-    ) {
-      return res.status(403).json({
-        message: "Invalid setup key",
-      });
-    }
+    const { name, email, password } = req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({
@@ -50,9 +41,10 @@ router.post("/register", async (req, res) => {
 
     const existingSeller = readSeller();
 
-    if (existingSeller && existingSeller.email !== email.toLowerCase()) {
+    // Only one seller account is allowed
+    if (existingSeller) {
       return res.status(409).json({
-        message: "Seller account already exists",
+        message: "Seller account already exists. Please login.",
       });
     }
 
@@ -60,26 +52,26 @@ router.post("/register", async (req, res) => {
 
     const seller = {
       id: "seller-1",
-      name,
-      email: email.toLowerCase(),
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
       password: hashedPassword,
     };
 
     saveSeller(seller);
 
-    res.status(201).json({
-      message: existingSeller
-        ? "Seller account password reset"
-        : "Seller account created",
+    return res.status(201).json({
+      message: "Seller account created successfully",
     });
   } catch (error) {
-    res.status(500).json({
-      message: "Registration failed",
+    console.error("Registration error:", error);
+
+    return res.status(500).json({
+      message: "Registration failed. Please try again.",
     });
   }
 });
 
-// LOGIN
+// SELLER LOGIN
 router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -92,7 +84,15 @@ router.post("/login", async (req, res) => {
 
     const seller = readSeller();
 
-    if (!seller || seller.email !== email.toLowerCase()) {
+    if (!seller) {
+      return res.status(401).json({
+        message: "No seller account found. Please register first.",
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (seller.email !== normalizedEmail) {
       return res.status(401).json({
         message: "Invalid email or password",
       });
@@ -106,6 +106,12 @@ router.post("/login", async (req, res) => {
       });
     }
 
+    if (!process.env.JWT_SECRET) {
+      return res.status(500).json({
+        message: "Server authentication configuration error",
+      });
+    }
+
     const token = jwt.sign(
       {
         id: seller.id,
@@ -113,10 +119,12 @@ router.post("/login", async (req, res) => {
         name: seller.name,
       },
       process.env.JWT_SECRET,
-      { expiresIn: "8h" },
+      {
+        expiresIn: "8h",
+      },
     );
 
-    res.json({
+    return res.json({
       message: "Login successful",
       token,
       seller: {
@@ -125,8 +133,10 @@ router.post("/login", async (req, res) => {
       },
     });
   } catch (error) {
-    res.status(500).json({
-      message: "Login failed",
+    console.error("Login error:", error);
+
+    return res.status(500).json({
+      message: "Login failed. Please try again.",
     });
   }
 });

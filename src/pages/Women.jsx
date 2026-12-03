@@ -1,5 +1,4 @@
-import React from "react";
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 
 const products = [
   {
@@ -78,27 +77,45 @@ const products = [
 
 const Women = () => {
   const [backendProducts, setBackendProducts] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [cartCount, setCartCount] = useState(0);
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/products")
-      .then((response) => response.json())
-      .then((data) => {
+    const fetchProducts = async () => {
+      try {
+        const response = await fetch("http://localhost:5000/api/products");
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch products");
+        }
+
+        const data = await response.json();
+
         const collection = data
-          .filter((product) => product.category === "Women")
+          .filter(
+            (product) => product.category?.trim().toLowerCase() === "women",
+          )
           .map((product) => ({
             ...product,
-            category: product.subcategory || product.category,
+            category: product.subcategory || "Other",
             image: product.image?.startsWith("http")
               ? product.image
-              : `http://localhost:5000${product.image}`,
+              : product.image
+                ? `http://localhost:5000${product.image}`
+                : "",
           }));
 
         setBackendProducts(collection);
-      })
-      .catch((error) => console.error("Products error:", error));
+      } catch (error) {
+        console.error("Women products error:", error);
+      }
+    };
+
+    fetchProducts();
   }, []);
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const [cartCount, setCartCount] = useState(0);
+
+  // Combine seller products with existing products
+  const allProducts = [...backendProducts, ...products];
 
   const categories = [
     "All",
@@ -107,16 +124,16 @@ const Women = () => {
     "Jeans",
     "Bottoms",
     "Outerwear",
+    "Other",
   ];
 
   const filteredProducts =
     selectedCategory === "All"
-      ? products
-      : products.filter((product) => product.category === selectedCategory);
+      ? allProducts
+      : allProducts.filter((product) => product.category === selectedCategory);
 
   return (
     <div className="women-page">
-      {/* HERO */}
       <section className="women-hero">
         <div className="women-hero-content">
           <p>THE CITY COLLECTION</p>
@@ -129,7 +146,6 @@ const Women = () => {
         </div>
       </section>
 
-      {/* COLLECTION */}
       <section className="women-collection container" id="women-products">
         <div className="women-heading">
           <div>
@@ -143,7 +159,6 @@ const Women = () => {
           <div className="women-cart-counter">🛍️ Cart ({cartCount})</div>
         </div>
 
-        {/* FILTERS */}
         <div className="women-filters">
           {categories.map((category) => (
             <button
@@ -158,7 +173,6 @@ const Women = () => {
           ))}
         </div>
 
-        {/* PRODUCTS */}
         <div className="women-product-grid">
           {filteredProducts.map((product) => (
             <div className="women-product-card" key={product.id}>
@@ -183,7 +197,7 @@ const Women = () => {
                 <h3>{product.name}</h3>
 
                 <p className="women-product-price">
-                  ₹{product.price.toLocaleString("en-IN")}
+                  ₹{Number(product.price).toLocaleString("en-IN")}
                 </p>
               </div>
             </div>
@@ -195,7 +209,6 @@ const Women = () => {
         )}
       </section>
 
-      {/* PROMO */}
       <section className="women-promo">
         <h2>Discover Your Own Style.</h2>
         <p>Fashion is an expression of you.</p>
