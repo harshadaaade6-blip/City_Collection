@@ -16,7 +16,9 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 // Routes
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/products", require("./routes/products"));
+const customerAuthRoutes = require("./routes/customerAuth");
 
+app.use("/api/customer-auth", customerAuthRoutes);
 app.get("/", (req, res) => {
   res.send("City Collection API is running!");
 });
