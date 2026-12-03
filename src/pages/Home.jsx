@@ -128,13 +128,13 @@ const Home = () => {
       </section>
 
       {/* NEW ARRIVALS */}
-      <section className="home-products section-padding">
+      <section className="home-products section-padding" id="new-arrivals">
+        {" "}
         <div className="section-heading">
           <p>JUST ARRIVED</p>
           <h2>New Arrivals</h2>
           <span>Discover the latest additions to our collection.</span>
         </div>
-
         {newArrivals.length > 0 ? (
           <div className="home-product-grid">
             {newArrivals.map((product) => (
@@ -165,7 +165,6 @@ const Home = () => {
             New products will appear here soon.
           </p>
         )}
-
         <div className="section-button">
           <Link to="/men">VIEW COLLECTION →</Link>
         </div>

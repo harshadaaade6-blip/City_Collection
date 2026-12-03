@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useCart } from "../context/CartContext";
 import { Link } from "react-router-dom";
+import "./Kids.css";
 
 const products = [
   {
@@ -174,7 +175,7 @@ const Kids = () => {
               <div className="Kids-product-image">
                 <Link
                   to={`/product/${product._id || product.id}`}
-                  state={{ product }}
+                  state={{ product, from: "/kids" }}
                   className="product-image-link"
                 >
                   <img src={product.image} alt={product.name} />
@@ -194,7 +195,7 @@ const Kids = () => {
                 <p className="Kids-product-category">{product.category}</p>
                 <Link
                   to={`/product/${product._id || product.id}`}
-                  state={{ product }}
+                  state={{ product, from: "/kids" }}
                   className="product-name-link"
                 >
                   <h3>{product.name}</h3>
