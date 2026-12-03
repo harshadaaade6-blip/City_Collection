@@ -1,89 +1,112 @@
 
+/* GLOBAL HOME */
+
 .home-page {
-  color: #252525;
-  background: #fff;
+  background: #faf8f4;
+  color: #302820;
+  font-family: Arial, sans-serif;
 }
+
+.home-page a {
+  text-decoration: none;
+}
+
+/* COMMON SECTION */
 
 .section-padding {
-  padding: 75px 7%;
+  padding: 90px 7%;
 }
 
+.section-heading {
+  text-align: center;
+  margin-bottom: 45px;
+}
+
+.section-heading > p,
+.hero-small-title,
+.offer-content > p,
+.home-newsletter > p {
+  color: #9b795b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  margin-bottom: 15px;
+}
+
+.section-heading h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(30px, 4vw, 43px);
+  font-weight: 400;
+  margin-bottom: 12px;
+}
+
+.section-heading > span {
+  color: #81776d;
+  font-size: 14px;
+}
+
+/* HERO */
+
 .home-hero {
-  min-height: 580px;
+  min-height: 620px;
   display: flex;
   align-items: center;
-  padding: 70px 10%;
+  padding: 80px 9%;
   background:
-    linear-gradient(90deg, rgba(0,0,0,.68), rgba(0,0,0,.08)),
-    url("https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1800")
-    center/cover no-repeat;
+    linear-gradient(
+      90deg,
+      rgba(29, 25, 21, 0.72),
+      rgba(29, 25, 21, 0.12)
+    ),
+    url("https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1800")
+    center 35% / cover no-repeat;
 }
 
 .hero-content {
-  max-width: 550px;
+  max-width: 570px;
   color: white;
 }
 
-.hero-small-title,
-.section-heading > p,
-.home-offer .offer-content > p,
-.home-newsletter > p {
-  letter-spacing: 3px;
-  font-size: 12px;
-  font-weight: 700;
+.hero-small-title {
+  color: #e5c7a8;
 }
 
 .hero-content h1 {
-  font-size: clamp(45px, 6vw, 76px);
-  font-weight: 700;
+  font-family: Georgia, serif;
+  font-size: clamp(48px, 7vw, 78px);
+  font-weight: 400;
   line-height: 1.08;
   margin: 20px 0;
 }
 
 .hero-description {
-  max-width: 430px;
-  line-height: 1.8;
-  color: #eee;
+  max-width: 440px;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #eee7df;
   margin-bottom: 30px;
 }
 
-.hero-button,
-.home-offer a {
+.hero-button {
   display: inline-block;
-  background: white;
-  color: #222;
-  text-decoration: none;
-  padding: 15px 27px;
-  font-size: 12px;
+  padding: 16px 29px;
+  background: #f4eee5;
+  color: #302820;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 1px;
-  transition: .3s;
+  letter-spacing: 2px;
+  transition: 0.3s;
 }
 
 .hero-button:hover {
-  background: #b18b68;
+  background: #a17d5d;
   color: white;
 }
 
-.section-heading {
-  text-align: center;
-  margin-bottom: 40px;
-}
+/* CATEGORIES */
 
-.section-heading > p {
-  color: #a17b55;
-  margin-bottom: 10px;
-}
-
-.section-heading h2 {
-  font-size: 36px;
-  font-weight: 600;
-  margin-bottom: 12px;
-}
-
-.section-heading span {
-  color: #888;
-  font-size: 14px;
+.home-categories {
+  background: #faf8f4;
 }
 
 .category-grid {
@@ -93,22 +116,22 @@
 }
 
 .category-card {
-  height: 420px;
   position: relative;
+  height: 460px;
   overflow: hidden;
+  background: #e9e1d5;
   color: white;
-  text-decoration: none;
 }
 
 .category-card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform .5s;
+  transition: transform 0.6s;
 }
 
 .category-card:hover img {
-  transform: scale(1.07);
+  transform: scale(1.06);
 }
 
 .category-overlay {
@@ -118,93 +141,108 @@
   flex-direction: column;
   justify-content: flex-end;
   padding: 30px;
-  background: linear-gradient(transparent, rgba(0,0,0,.72));
+  background: linear-gradient(
+    transparent 35%,
+    rgba(0, 0, 0, 0.68)
+  );
 }
 
 .category-overlay h3 {
+  font-family: Georgia, serif;
   font-size: 34px;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .category-overlay p {
-  font-size: 14px;
+  font-size: 13px;
+  color: #eee;
 }
 
 .category-overlay span {
-  font-size: 12px;
+  font-size: 11px;
   letter-spacing: 2px;
-  font-weight: bold;
+  font-weight: 700;
 }
 
+/* PRODUCT SECTIONS */
+
 .home-products {
-  background: #faf9f7;
+  background: #f3eee6;
 }
 
 .home-product-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
+  gap: 25px;
 }
 
 .home-product-card {
-  text-decoration: none;
-  color: #222;
-  background: white;
+  color: #302820;
+  background: #faf8f4;
+  transition: 0.3s;
+}
+
+.home-product-card:hover {
+  transform: translateY(-6px);
 }
 
 .home-product-image {
-  height: 320px;
+  height: 330px;
   position: relative;
   overflow: hidden;
-  background: #eee;
+  background: #e9e1d5;
 }
 
 .home-product-image img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform .4s;
+  transition: transform 0.5s;
 }
 
 .home-product-card:hover .home-product-image img {
   transform: scale(1.05);
 }
 
+.home-no-image {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  color: #8a7d70;
+}
+
 .new-tag {
   position: absolute;
-  top: 15px;
-  left: 15px;
-  background: #222;
-  color: white;
-  padding: 7px 12px;
+  top: 14px;
+  left: 14px;
+  background: #faf8f4;
+  color: #302820;
+  padding: 8px 12px;
   font-size: 10px;
   letter-spacing: 1px;
 }
 
 .home-product-info {
-  padding: 18px 14px;
+  padding: 18px;
 }
 
 .home-product-info h3 {
-  font-size: 16px;
-  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 9px;
 }
 
 .home-product-info p {
-  font-weight: 600;
-  margin: 0;
-}
-
-.home-no-image {
-  height: 100%;
-  display: grid;
-  place-items: center;
-  color: #777;
+  color: #977653;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .home-empty-message {
   text-align: center;
-  color: #888;
+  color: #81776d;
+  padding: 30px;
 }
 
 .section-button {
@@ -214,184 +252,205 @@
 
 .section-button a {
   display: inline-block;
-  border: 1px solid #222;
-  padding: 13px 27px;
-  color: #222;
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: bold;
-  letter-spacing: 1px;
+  padding: 15px 28px;
+  border: 1px solid #8b7562;
+  color: #51463b;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+  transition: 0.3s;
 }
 
 .section-button a:hover {
-  background: #222;
+  background: #8b7562;
   color: white;
 }
 
+/* SPECIAL OFFER */
+
 .home-offer {
-  min-height: 350px;
+  min-height: 390px;
+  background:
+    linear-gradient(rgba(40, 32, 25, 0.55), rgba(40, 32, 25, 0.55)),
+    url("https://images.unsplash.com/photo-1445205170230-053b83016050?w=1600")
+    center / cover no-repeat;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
   padding: 60px 20px;
-  background: #292522;
   color: white;
 }
 
 .offer-content h2 {
-  font-size: clamp(30px, 5vw, 48px);
-  margin: 18px 0;
+  font-family: Georgia, serif;
+  font-size: clamp(35px, 5vw, 53px);
+  font-weight: 400;
+  margin-bottom: 15px;
 }
 
 .offer-content span {
   display: block;
-  color: #ddd;
-  margin-bottom: 28px;
+  color: #eee5db;
+  font-size: 14px;
+  margin-bottom: 30px;
 }
 
-.home-offer a {
-  background: #b18b68;
-  color: white;
+.offer-content a {
+  display: inline-block;
+  padding: 15px 28px;
+  background: #f4eee5;
+  color: #302820;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
 }
+
+/* BENEFITS */
 
 .home-benefits {
-  background: white;
+  background: #faf8f4;
 }
 
 .benefit-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 25px;
-  text-align: center;
+  gap: 20px;
 }
 
 .benefit-card {
-  padding: 25px 15px;
+  text-align: center;
+  padding: 35px 20px;
+  border: 1px solid #e8dfd3;
+  background: #fffefa;
 }
 
 .benefit-card > span {
-  font-size: 35px;
-  color: #a17b55;
+  display: block;
+  font-size: 30px;
+  color: #a17d5d;
+  margin-bottom: 18px;
 }
 
 .benefit-card h3 {
-  font-size: 17px;
-  margin: 15px 0 10px;
+  font-family: Georgia, serif;
+  font-size: 20px;
+  font-weight: 400;
+  margin-bottom: 12px;
 }
 
 .benefit-card p {
-  color: #888;
+  color: #81776d;
   font-size: 13px;
   line-height: 1.7;
 }
 
+/* NEWSLETTER */
+
 .home-newsletter {
-  background: #f2eee9;
-  padding: 70px 20px;
+  background: #eae2d6;
+  padding: 80px 20px;
   text-align: center;
 }
 
-.home-newsletter > p {
-  color: #a17b55;
-}
-
 .home-newsletter h2 {
-  font-size: clamp(25px, 4vw, 38px);
-  margin: 15px 0;
+  font-family: Georgia, serif;
+  font-size: clamp(29px, 4vw, 42px);
+  font-weight: 400;
+  margin-bottom: 15px;
 }
 
 .home-newsletter > span {
-  color: #777;
+  color: #74695e;
   font-size: 14px;
 }
 
 .home-newsletter form {
   display: flex;
-  max-width: 500px;
+  max-width: 510px;
   margin: 30px auto 0;
 }
 
 .home-newsletter input {
   flex: 1;
   min-width: 0;
-  padding: 15px;
-  border: 1px solid #ddd;
+  padding: 16px;
+  border: 1px solid #d4c6b6;
   outline: none;
+  background: #faf8f4;
 }
 
 .home-newsletter button {
+  padding: 15px 23px;
   border: none;
-  padding: 0 22px;
-  background: #222;
+  background: #302820;
   color: white;
   font-size: 11px;
-  font-weight: bold;
   letter-spacing: 1px;
+  cursor: pointer;
 }
 
 .subscribe-success {
+  color: #536b48;
   margin-top: 15px;
-  color: #477b51;
 }
 
+/* FOOTER */
+
 .home-footer {
-  background: #201e1c;
-  color: white;
-  padding: 60px 7% 20px;
+  background: #29241f;
+  color: #f5eee5;
+  padding: 70px 7% 20px;
 }
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1.5fr;
-  gap: 35px;
-  padding-bottom: 40px;
+  grid-template-columns: 2fr 1fr 1fr 1.4fr;
+  gap: 40px;
+  padding-bottom: 45px;
 }
 
-.footer-grid h2 {
+.footer-about h2 {
   font-size: 23px;
   letter-spacing: 2px;
+  margin-bottom: 18px;
 }
 
-.footer-grid h2 span {
-  color: #b18b68;
+.footer-about h2 span {
+  font-weight: 400;
+  font-size: 15px;
 }
 
 .footer-grid h3 {
-  font-size: 13px;
-  letter-spacing: 1px;
-  margin-bottom: 20px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin-bottom: 22px;
 }
 
-.footer-grid p,
-.footer-grid a {
-  color: #bbb;
+.footer-grid a,
+.footer-grid p {
+  display: block;
+  color: #c8bfb4;
   font-size: 13px;
   line-height: 2;
-}
-
-.footer-grid a {
-  display: block;
-  text-decoration: none;
+  margin-bottom: 8px;
 }
 
 .footer-grid a:hover {
   color: white;
 }
 
-.footer-about p {
-  max-width: 280px;
-}
-
 .footer-bottom {
-  border-top: 1px solid #444;
-  text-align: center;
+  border-top: 1px solid #51473d;
   padding-top: 20px;
-  color: #aaa;
+  text-align: center;
+  color: #bdb2a5;
   font-size: 12px;
 }
 
-@media (max-width: 900px) {
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 992px) {
   .home-product-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -405,18 +464,19 @@
   }
 
   .category-card {
-    height: 330px;
+    height: 350px;
   }
 }
 
 @media (max-width: 600px) {
-  .home-hero {
-    min-height: 480px;
-    padding: 50px 7%;
+  .section-padding {
+    padding: 60px 5%;
   }
 
-  .section-padding {
-    padding: 55px 5%;
+  .home-hero {
+    min-height: 520px;
+    padding: 60px 7%;
+    background-position: 60% center;
   }
 
   .category-grid {
@@ -424,7 +484,7 @@
   }
 
   .category-card {
-    height: 380px;
+    height: 420px;
   }
 
   .home-product-grid {
@@ -435,18 +495,16 @@
     height: 220px;
   }
 
+  .home-product-info {
+    padding: 12px;
+  }
+
   .home-product-info h3 {
-    font-size: 14px;
+    font-size: 12px;
   }
 
   .benefit-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  .footer-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 25px;
+    grid-template-columns: 1fr;
   }
 
   .home-newsletter form {
@@ -455,6 +513,59 @@
   }
 
   .home-newsletter button {
-    padding: 15px;
+    padding: 16px;
   }
+
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+  }
+
+  .footer-about {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 380px) {
+  .home-product-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-product-image {
+    height: 300px;
+  }
+}
+
+/* WHY CHOOSE US - HOVER EFFECT */
+
+.benefit-card {
+  transition: transform 0.35s ease,
+              box-shadow 0.35s ease,
+              background 0.35s ease,
+              border-color 0.35s ease;
+  cursor: pointer;
+}
+
+.benefit-card:hover {
+  transform: translateY(-10px);
+  background: #f3eee6;
+  border-color: #b49a7e;
+  box-shadow: 0 15px 30px rgba(48, 40, 32, 0.12);
+}
+
+.benefit-card > span {
+  transition: transform 0.35s ease, color 0.35s ease;
+}
+
+.benefit-card:hover > span {
+  transform: scale(1.25);
+  color: #765638;
+}
+
+.benefit-card h3 {
+  transition: color 0.3s ease;
+}
+
+.benefit-card:hover h3 {
+  color: #9b795b;
 }

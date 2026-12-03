@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import "./Nav.css";
 
 const Nav = () => {
   const { cartCount } = useCart();
@@ -9,90 +10,52 @@ const Nav = () => {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <nav className="navbar navbar-expand-lg city-navbar">
-      <div className="container">
-        <Link className="navbar-brand brand-name" to="/" onClick={closeMenu}>
-          CITY <span>COLLECTION</span>
+    <nav className="city-navbar">
+      <div className="city-nav-container">
+        <Link to="/" className="city-brand" onClick={closeMenu}>
+          CITY <span>COLLECTION.</span>
         </Link>
 
         <button
-          className="navbar-toggler"
-          type="button"
+          className={`city-menu-toggle ${menuOpen ? "active" : ""}`}
           onClick={() => setMenuOpen(!menuOpen)}
-          aria-controls="cityNavbar"
-          aria-expanded={menuOpen}
           aria-label="Toggle navigation"
+          aria-expanded={menuOpen}
         >
-          <span className="navbar-toggler-icon"></span>
+          <span></span>
+          <span></span>
+          <span></span>
         </button>
 
-        <div
-          className={`collapse navbar-collapse ${menuOpen ? "show" : ""}`}
-          id="cityNavbar"
-        >
-          <ul className="navbar-nav mx-auto">
-            <li className="nav-item">
-              <Link className="nav-link" to="/" onClick={closeMenu}>
-                Home
-              </Link>
-            </li>
+        <div className={`city-nav-content ${menuOpen ? "open" : ""}`}>
+          <div className="city-nav-links">
+            <Link to="/" onClick={closeMenu}>
+              Home
+            </Link>
+            <Link to="/about" onClick={closeMenu}>
+              About
+            </Link>
+            <Link to="/men" onClick={closeMenu}>
+              Men
+            </Link>
+            <Link to="/women" onClick={closeMenu}>
+              Women
+            </Link>
+            <Link to="/kids" onClick={closeMenu}>
+              Kids
+            </Link>
+            <Link to="/seller/login" onClick={closeMenu}>
+              Seller
+            </Link>
+          </div>
 
-            <li className="nav-item">
-              <Link className="nav-link" to="/about" onClick={closeMenu}>
-                About Us
-              </Link>
-            </li>
-
-            <li className="nav-item">
-              <Link className="nav-link" to="/men" onClick={closeMenu}>
-                Men
-              </Link>
-            </li>
-
-            <li className="nav-item">
-              <Link className="nav-link" to="/women" onClick={closeMenu}>
-                Women
-              </Link>
-            </li>
-
-            <li className="nav-item">
-              <Link className="nav-link" to="/kids" onClick={closeMenu}>
-                Kids
-              </Link>
-            </li>
-
-            <li className="nav-item">
-              <Link className="nav-link" to="/seller/login" onClick={closeMenu}>
-                Seller
-              </Link>
-            </li>
-
-            <li className="nav-item">
-              <a
-                className="nav-link new-arrivals"
-                href="#new-arrivals"
-                onClick={closeMenu}
-              >
-                New Arrivals
-              </a>
-            </li>
-          </ul>
-
-          <div className="nav-actions d-flex align-items-center gap-3">
-            <a href="#search" className="nav-icon">
-              🔍
-            </a>
-            <Link
-              to="/user/profile"
-              className="nav-icon"
-              onClick={closeMenu}
-              title="My Profile"
-            >
-              👤
+          <div className="city-nav-actions">
+            <Link to="/user/profile" title="My Profile" onClick={closeMenu}>
+              ♙
             </Link>
 
-            <Link to="/cart" className="nav-icon cart-icon" onClick={closeMenu}>
-              🛍️ <span>{cartCount}</span>
+            <Link to="/cart" className="city-cart" onClick={closeMenu}>
+              ♧<span>{cartCount}</span>
             </Link>
           </div>
         </div>
