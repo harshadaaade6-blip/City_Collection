@@ -28,9 +28,9 @@ export default function SellerRegister() {
     setLoading(true);
 
     try {
-      await registerSeller(form);
+      const data = await registerSeller(form);
 
-      setMessage("Account created! Redirecting to login...");
+      setMessage(`${data.message}. Redirecting to login...`);
 
       setTimeout(() => navigate("/seller/login"), 1200);
     } catch (error) {
@@ -49,6 +49,10 @@ export default function SellerRegister() {
 
         <p className="seller-welcome">SELLER REGISTRATION</p>
         <h1>Create Account</h1>
+        <p className="seller-description">
+          If your seller account already exists, submit the same email with a
+          new password to reset it. Your setup key is in the backend .env file.
+        </p>
 
         {message && <div className="seller-error">{message}</div>}
 
@@ -97,8 +101,8 @@ export default function SellerRegister() {
             />
           </div>
 
-          <button className="seller-login-btn" disabled={loading}>
-            {loading ? "CREATING..." : "CREATE SELLER ACCOUNT"}
+          <button type="submit" className="seller-login-btn" disabled={loading}>
+            {loading ? "SAVING..." : "CREATE / RESET SELLER ACCOUNT"}
           </button>
         </form>
 

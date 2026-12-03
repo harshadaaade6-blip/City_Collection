@@ -25,7 +25,12 @@ router.post("/register", async (req, res) => {
   try {
     const { name, email, password, setupKey } = req.body;
 
-    if (setupKey !== process.env.SELLER_SETUP_KEY) {
+    const expectedSetupKey = process.env.SELLER_SETUP_KEY?.trim();
+    if (
+      typeof setupKey !== "string" ||
+      !expectedSetupKey ||
+      setupKey.trim() !== expectedSetupKey
+    ) {
       return res.status(403).json({
         message: "Invalid setup key",
       });
@@ -45,7 +50,7 @@ router.post("/register", async (req, res) => {
 
     const existingSeller = readSeller();
 
-    if (existingSeller) {
+    if (existingSeller && existingSeller.email !== email.toLowerCase()) {
       return res.status(409).json({
         message: "Seller account already exists",
       });
@@ -63,7 +68,9 @@ router.post("/register", async (req, res) => {
     saveSeller(seller);
 
     res.status(201).json({
-      message: "Seller account created",
+      message: existingSeller
+        ? "Seller account password reset"
+        : "Seller account created",
     });
   } catch (error) {
     res.status(500).json({

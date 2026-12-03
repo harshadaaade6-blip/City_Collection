@@ -38,27 +38,21 @@ const Nav = () => {
             </li>
 
             <li className="nav-item">
-              <li className="nav-item">
-                <Link className="nav-link" to="/men">
-                  Men
-                </Link>
-              </li>
+              <Link className="nav-link" to="/men">
+                Men
+              </Link>
             </li>
 
             <li className="nav-item">
-              <li className="nav-item">
-                <Link className="nav-link" to="/women">
-                  Women
-                </Link>
-              </li>
+              <Link className="nav-link" to="/women">
+                Women
+              </Link>
             </li>
 
             <li className="nav-item">
-              <li className="nav-item">
-                <Link className="nav-link" to="/kids">
-                  Kids
-                </Link>
-              </li>
+              <Link className="nav-link" to="/kids">
+                Kids
+              </Link>
             </li>
             <li className="nav-item">
               <Link className="nav-link" to="/seller/login">
