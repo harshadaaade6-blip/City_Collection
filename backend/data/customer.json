@@ -1,0 +1,16 @@
+[
+  {
+    "id": "8cae056c-6a51-40a2-8149-1e455459230a",
+    "name": "Harshada Aade",
+    "email": "harshadaaade@gmail.com",
+    "phone": "8208606230",
+    "password": "$2b$12$O3JKS9Nc/3AcqNyA67ihruwk7JiVxZEsEkAhzPdCLAO46AC7PKqm6"
+  },
+  {
+    "id": "3fc98525-ba91-4a4b-96dd-4b24dcbeaac8",
+    "name": "Test",
+    "email": "test@gmail.com",
+    "phone": "2222222222",
+    "password": "$2b$12$ujURPHKpsZ9OxU.hA2QV/e9kYaIJPLF/tBNHVDl3l0tFPxk4JtlDG"
+  }
+]

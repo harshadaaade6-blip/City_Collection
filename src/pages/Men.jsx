@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from "react";
+import { useCart } from "../context/CartContext";
+import { Link } from "react-router-dom";
 
 const products = [
   {
@@ -75,16 +77,13 @@ const products = [
 const Men = () => {
   const [backendProducts, setBackendProducts] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [cartCount, setCartCount] = useState(0);
+  const { cartCount, addToCart } = useCart();
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         const response = await fetch("http://localhost:5000/api/products");
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch products");
-        }
+        if (!response.ok) throw new Error("Failed to fetch products");
 
         const data = await response.json();
 
@@ -93,11 +92,12 @@ const Men = () => {
           .map((product) => ({
             ...product,
             category: product.subcategory || "Other",
-            image: product.image?.startsWith("http")
-              ? product.image
-              : product.image
-                ? `http://localhost:5000${product.image}`
+            image: (product.image || product.imageUrl)?.startsWith("http")
+              ? product.image || product.imageUrl
+              : product.image || product.imageUrl
+                ? `http://localhost:5000${product.image || product.imageUrl}`
                 : "",
+            tag: product.tag || "",
           }));
 
         setBackendProducts(collection);
@@ -109,7 +109,6 @@ const Men = () => {
     fetchProducts();
   }, []);
 
-  // Combine seller products with existing products
   const allProducts = [...backendProducts, ...products];
 
   const categories = [
@@ -134,7 +133,6 @@ const Men = () => {
           <p>THE CITY COLLECTION</p>
           <h1>MEN'S FASHION</h1>
           <p>Everyday essentials. Extraordinary style.</p>
-
           <a href="#men-products" className="men-hero-btn">
             SHOP NOW →
           </a>
@@ -150,7 +148,6 @@ const Men = () => {
               Discover styles made for your everyday wardrobe.
             </p>
           </div>
-
           <div className="men-cart-counter">🛍️ Cart ({cartCount})</div>
         </div>
 
@@ -158,9 +155,7 @@ const Men = () => {
           {categories.map((category) => (
             <button
               key={category}
-              className={`filter-btn ${
-                selectedCategory === category ? "active" : ""
-              }`}
+              className={`filter-btn ${selectedCategory === category ? "active" : ""}`}
               onClick={() => setSelectedCategory(category)}
             >
               {category}
@@ -170,17 +165,25 @@ const Men = () => {
 
         <div className="men-product-grid">
           {filteredProducts.map((product) => (
-            <div className="men-product-card" key={product.id}>
+            <div
+              className="men-product-card"
+              key={product._id || `${product.id}-${product.name}`}
+            >
               <div className="men-product-image">
-                <img src={product.image} alt={product.name} />
-
+                <Link
+                  to={`/product/${product._id || product.id}`}
+                  state={{ product }}
+                  className="product-image-link"
+                >
+                  <img src={product.image} alt={product.name} />
+                </Link>
                 {product.tag && (
                   <span className="men-product-tag">{product.tag}</span>
                 )}
 
                 <button
                   className="men-add-btn"
-                  onClick={() => setCartCount((count) => count + 1)}
+                  onClick={() => addToCart(product)}
                 >
                   ADD TO CART +
                 </button>
@@ -188,9 +191,13 @@ const Men = () => {
 
               <div className="men-product-info">
                 <p className="men-product-category">{product.category}</p>
-
-                <h3>{product.name}</h3>
-
+                <Link
+                  to={`/product/${product._id || product.id}`}
+                  state={{ product }}
+                  className="product-name-link"
+                >
+                  <h3>{product.name}</h3>
+                </Link>{" "}
                 <p className="men-product-price">
                   ₹{Number(product.price).toLocaleString("en-IN")}
                 </p>

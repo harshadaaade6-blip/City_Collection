@@ -1,5 +1,6 @@
-import React from "react";
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
+import { useCart } from "../context/CartContext";
+import { Link } from "react-router-dom";
 
 const products = [
   {
@@ -74,8 +75,43 @@ const products = [
 ];
 
 const Kids = () => {
+  const [backendProducts, setBackendProducts] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [cartCount, setCartCount] = useState(0);
+  const { cartCount, addToCart } = useCart();
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await fetch("http://localhost:5000/api/products");
+        if (!response.ok) throw new Error("Failed to fetch products");
+
+        const data = await response.json();
+
+        const collection = data
+          .filter(
+            (product) => product.category?.trim().toLowerCase() === "kids",
+          )
+          .map((product) => ({
+            ...product,
+            category: product.subcategory || "Other",
+            image: (product.image || product.imageUrl)?.startsWith("http")
+              ? product.image || product.imageUrl
+              : product.image || product.imageUrl
+                ? `http://localhost:5000${product.image || product.imageUrl}`
+                : "",
+            tag: product.tag || "",
+          }));
+
+        setBackendProducts(collection);
+      } catch (error) {
+        console.error("Kids products error:", error);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
+  const allProducts = [...backendProducts, ...products];
 
   const categories = [
     "All",
@@ -84,22 +120,20 @@ const Kids = () => {
     "Jeans",
     "Trousers",
     "Jackets",
+    "Other",
   ];
-
-  const allProducts = [...products, ...backendProducts];
 
   const filteredProducts =
     selectedCategory === "All"
       ? allProducts
       : allProducts.filter((product) => product.category === selectedCategory);
-      
+
   return (
     <div className="Kids-page">
-      {/* Kids HERO */}
       <section className="Kids-hero">
         <div className="Kids-hero-content">
           <p>THE CITY COLLECTION</p>
-          <h1>Kids'S FASHION</h1>
+          <h1>KIDS' FASHION</h1>
           <p>Everyday essentials. Extraordinary style.</p>
           <a href="#Kids-products" className="Kids-hero-btn">
             SHOP NOW →
@@ -107,28 +141,23 @@ const Kids = () => {
         </div>
       </section>
 
-      {/* COLLECTION HEADER */}
       <section className="Kids-collection container" id="Kids-products">
         <div className="Kids-heading">
           <div>
             <p className="Kids-subtitle">FIND YOUR LOOK</p>
-            <h2>Kids's Collection</h2>
+            <h2>Kids' Collection</h2>
             <p className="Kids-description">
               Discover styles made for your everyday wardrobe.
             </p>
           </div>
-
           <div className="Kids-cart-counter">🛍️ Cart ({cartCount})</div>
         </div>
 
-        {/* CATEGORY FILTERS */}
         <div className="Kids-filters">
           {categories.map((category) => (
             <button
               key={category}
-              className={`filter-btn ${
-                selectedCategory === category ? "active" : ""
-              }`}
+              className={`filter-btn ${selectedCategory === category ? "active" : ""}`}
               onClick={() => setSelectedCategory(category)}
             >
               {category}
@@ -136,20 +165,26 @@ const Kids = () => {
           ))}
         </div>
 
-        {/* PRODUCT GRID */}
         <div className="Kids-product-grid">
           {filteredProducts.map((product) => (
-            <div className="Kids-product-card" key={product.id}>
+            <div
+              className="Kids-product-card"
+              key={product._id || `${product.id}-${product.name}`}
+            >
               <div className="Kids-product-image">
-                <img src={product.image} alt={product.name} />
-
+                <Link
+                  to={`/product/${product._id || product.id}`}
+                  state={{ product }}
+                  className="product-image-link"
+                >
+                  <img src={product.image} alt={product.name} />
+                </Link>{" "}
                 {product.tag && (
                   <span className="Kids-product-tag">{product.tag}</span>
                 )}
-
                 <button
                   className="Kids-add-btn"
-                  onClick={() => setCartCount((count) => count + 1)}
+                  onClick={() => addToCart(product)}
                 >
                   ADD TO CART +
                 </button>
@@ -157,11 +192,15 @@ const Kids = () => {
 
               <div className="Kids-product-info">
                 <p className="Kids-product-category">{product.category}</p>
-
-                <h3>{product.name}</h3>
-
+                <Link
+                  to={`/product/${product._id || product.id}`}
+                  state={{ product }}
+                  className="product-name-link"
+                >
+                  <h3>{product.name}</h3>
+                </Link>{" "}
                 <p className="Kids-product-price">
-                  ₹{product.price.toLocaleString("en-IN")}
+                  ₹{Number(product.price).toLocaleString("en-IN")}
                 </p>
               </div>
             </div>
@@ -173,7 +212,6 @@ const Kids = () => {
         )}
       </section>
 
-      {/* BOTTOM PROMO */}
       <section className="Kids-promo">
         <h2>Upgrade Your Everyday.</h2>
         <p>Good style starts with the right essentials.</p>

@@ -1,0 +1,113 @@
+
+.user-auth-page {
+  min-height: 85vh;
+  background: #f8f7f5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 45px 18px;
+}
+
+.user-auth-card {
+  width: 100%;
+  max-width: 460px;
+  background: white;
+  padding: 42px;
+  border-radius: 8px;
+  box-shadow: 0 5px 30px rgba(0, 0, 0, 0.06);
+}
+
+.auth-brand {
+  color: #a17b55;
+  letter-spacing: 3px;
+  font-weight: bold;
+  font-size: 12px;
+  text-align: center;
+}
+
+.user-auth-card h2 {
+  text-align: center;
+  font-size: 30px;
+  margin: 18px 0 8px;
+}
+
+.auth-subtitle {
+  text-align: center;
+  color: #888;
+  margin-bottom: 30px;
+}
+
+.user-auth-card form {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-auth-card label {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 13px 0 7px;
+}
+
+.user-auth-card input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ddd;
+  outline: none;
+  border-radius: 3px;
+}
+
+.user-auth-card input:focus {
+  border-color: #a17b55;
+}
+
+.user-auth-card form button {
+  margin-top: 25px;
+  padding: 15px;
+  border: none;
+  background: #252321;
+  color: white;
+  font-weight: bold;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.user-auth-card form button:hover {
+  background: #a17b55;
+}
+
+.user-auth-card form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-switch {
+  text-align: center;
+  margin-top: 25px;
+  font-size: 13px;
+  color: #777;
+}
+
+.auth-switch a {
+  color: #a17b55;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.auth-error {
+  background: #fff0f0;
+  color: #b42318;
+  padding: 12px;
+  font-size: 13px;
+  margin-bottom: 15px;
+  border-radius: 4px;
+}
+
+@media (max-width: 480px) {
+  .user-auth-card {
+    padding: 28px 20px;
+  }
+
+  .user-auth-card h2 {
+    font-size: 25px;
+  }
+}

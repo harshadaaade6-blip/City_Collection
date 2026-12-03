@@ -1,88 +1,99 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { useCart } from "../context/CartContext";
+
 const Nav = () => {
+  const { cartCount } = useCart();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const closeMenu = () => setMenuOpen(false);
+
   return (
     <nav className="navbar navbar-expand-lg city-navbar">
       <div className="container">
-        {/* Brand */}
-        <a className="navbar-brand brand-name" href="/">
+        <Link className="navbar-brand brand-name" to="/" onClick={closeMenu}>
           CITY <span>COLLECTION</span>
-        </a>
+        </Link>
 
-        {/* Mobile Toggle */}
         <button
           className="navbar-toggler"
           type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#cityNavbar"
+          onClick={() => setMenuOpen(!menuOpen)}
           aria-controls="cityNavbar"
-          aria-expanded="false"
+          aria-expanded={menuOpen}
           aria-label="Toggle navigation"
         >
           <span className="navbar-toggler-icon"></span>
         </button>
 
-        {/* Navbar Links */}
-        <div className="collapse navbar-collapse" id="cityNavbar">
+        <div
+          className={`collapse navbar-collapse ${menuOpen ? "show" : ""}`}
+          id="cityNavbar"
+        >
           <ul className="navbar-nav mx-auto">
             <li className="nav-item">
-              <Link className="nav-link" to="/">
+              <Link className="nav-link" to="/" onClick={closeMenu}>
                 Home
               </Link>
             </li>
 
             <li className="nav-item">
-              <Link className="nav-link" to="/about">
+              <Link className="nav-link" to="/about" onClick={closeMenu}>
                 About Us
               </Link>
             </li>
 
             <li className="nav-item">
-              <Link className="nav-link" to="/men">
+              <Link className="nav-link" to="/men" onClick={closeMenu}>
                 Men
               </Link>
             </li>
 
             <li className="nav-item">
-              <Link className="nav-link" to="/women">
+              <Link className="nav-link" to="/women" onClick={closeMenu}>
                 Women
               </Link>
             </li>
 
             <li className="nav-item">
-              <Link className="nav-link" to="/kids">
+              <Link className="nav-link" to="/kids" onClick={closeMenu}>
                 Kids
               </Link>
             </li>
+
             <li className="nav-item">
-              <Link className="nav-link" to="/seller/login">
+              <Link className="nav-link" to="/seller/login" onClick={closeMenu}>
                 Seller
               </Link>
             </li>
+
             <li className="nav-item">
-              <a className="nav-link new-arrivals" href="#new-arrivals">
+              <a
+                className="nav-link new-arrivals"
+                href="#new-arrivals"
+                onClick={closeMenu}
+              >
                 New Arrivals
               </a>
             </li>
           </ul>
 
-          {/* Search and Cart */}
           <div className="nav-actions d-flex align-items-center gap-3">
-            <a href="#search" className="nav-icon" title="Search">
+            <a href="#search" className="nav-icon">
               🔍
             </a>
-
-            <a href="#account" className="nav-icon" title="Account">
-              👤
-            </a>
-
-            <a
-              href="#cart"
-              className="nav-icon cart-icon"
-              title="Shopping Cart"
+            <Link
+              to="/user/profile"
+              className="nav-icon"
+              onClick={closeMenu}
+              title="My Profile"
             >
-              🛍️
-            </a>
+              👤
+            </Link>
+
+            <Link to="/cart" className="nav-icon cart-icon" onClick={closeMenu}>
+              🛍️ <span>{cartCount}</span>
+            </Link>
           </div>
         </div>
       </div>

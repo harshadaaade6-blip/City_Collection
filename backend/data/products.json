@@ -1,5 +1,17 @@
 [
   {
+    "id": "5030bfd4-9c79-4359-b055-1e50af469833",
+    "name": "Pink Dress",
+    "description": "cute pink dress",
+    "price": 500,
+    "category": "Kids",
+    "stock": 5,
+    "image": "https://nakshatrakids.com/cdn/shop/files/www.nakshatrakids.com514103_1.webp?v=1791631360&width=2139",
+    "tag": "TRENDING",
+    "createdAt": "2026-12-03T07:35:54.759Z",
+    "subcategory": "Dresses"
+  },
+  {
     "id": "01845aed-f44b-4784-95de-3456f8427130",
     "name": "Dress",
     "description": "",
