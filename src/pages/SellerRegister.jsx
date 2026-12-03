@@ -7,10 +7,10 @@ export default function SellerRegister() {
     name: "",
     email: "",
     password: "",
-    setupKey: "",
   });
 
   const [message, setMessage] = useState("");
+  const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
@@ -24,15 +24,20 @@ export default function SellerRegister() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     setMessage("");
+    setSuccess(false);
     setLoading(true);
 
     try {
       const data = await registerSeller(form);
 
+      setSuccess(true);
       setMessage(`${data.message}. Redirecting to login...`);
 
-      setTimeout(() => navigate("/seller/login"), 1200);
+      setTimeout(() => {
+        navigate("/seller/login");
+      }, 1500);
     } catch (error) {
       setMessage(error.message);
     } finally {
@@ -48,19 +53,33 @@ export default function SellerRegister() {
         </Link>
 
         <p className="seller-welcome">SELLER REGISTRATION</p>
+
         <h1>Create Account</h1>
+
         <p className="seller-description">
-          If your seller account already exists, submit the same email with a
-          new password to reset it. Your setup key is in the backend .env file.
+          Create your seller account to manage your store and products.
         </p>
 
-        {message && <div className="seller-error">{message}</div>}
+        {message && (
+          <div
+            className="seller-error"
+            style={{
+              background: success ? "#e6f7e9" : "#fde8e8",
+              color: success ? "#207a35" : "#b42318",
+            }}
+          >
+            {message}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
           <div className="seller-form-group">
             <label>Seller Name</label>
+
             <input
+              type="text"
               name="name"
+              placeholder="Enter seller name"
               value={form.name}
               onChange={handleChange}
               required
@@ -68,10 +87,12 @@ export default function SellerRegister() {
           </div>
 
           <div className="seller-form-group">
-            <label>Email</label>
+            <label>Email Address</label>
+
             <input
               type="email"
               name="email"
+              placeholder="Enter email address"
               value={form.email}
               onChange={handleChange}
               required
@@ -80,9 +101,11 @@ export default function SellerRegister() {
 
           <div className="seller-form-group">
             <label>Password</label>
+
             <input
               type="password"
               name="password"
+              placeholder="Create password"
               minLength={8}
               value={form.password}
               onChange={handleChange}
@@ -90,19 +113,8 @@ export default function SellerRegister() {
             />
           </div>
 
-          <div className="seller-form-group">
-            <label>Seller Setup Key</label>
-            <input
-              type="password"
-              name="setupKey"
-              value={form.setupKey}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
           <button type="submit" className="seller-login-btn" disabled={loading}>
-            {loading ? "SAVING..." : "CREATE / RESET SELLER ACCOUNT"}
+            {loading ? "CREATING ACCOUNT..." : "CREATE SELLER ACCOUNT"}
           </button>
         </form>
 
