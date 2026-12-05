@@ -3,23 +3,33 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 
 const router = express.Router();
 
 const sellerFile = path.join(__dirname, "../data/seller.json");
 
 // READ SELLER DATA
-function readSeller() {
+// Supports the old single-seller object and the new multiple-seller array.
+function readSellers() {
   if (!fs.existsSync(sellerFile)) {
-    fs.writeFileSync(sellerFile, "null");
+    fs.writeFileSync(sellerFile, "[]");
+    return [];
   }
 
-  return JSON.parse(fs.readFileSync(sellerFile, "utf8"));
+  const savedData = JSON.parse(fs.readFileSync(sellerFile, "utf8"));
+
+  if (Array.isArray(savedData)) {
+    return savedData;
+  }
+
+  // Migrate the existing single seller without losing the account.
+  return savedData ? [savedData] : [];
 }
 
-// SAVE SELLER DATA
-function saveSeller(seller) {
-  fs.writeFileSync(sellerFile, JSON.stringify(seller, null, 2));
+// SAVE ALL SELLERS
+function saveSellers(sellers) {
+  fs.writeFileSync(sellerFile, JSON.stringify(sellers, null, 2));
 }
 
 // REGISTER SELLER
@@ -27,7 +37,7 @@ router.post("/register", async (req, res) => {
   try {
     const { name, email, password } = req.body;
 
-    if (!name || !email || !password) {
+    if (!name?.trim() || !email?.trim() || !password) {
       return res.status(400).json({
         message: "All fields are required",
       });
@@ -39,25 +49,30 @@ router.post("/register", async (req, res) => {
       });
     }
 
-    const existingSeller = readSeller();
+    const sellers = readSellers();
+    const normalizedEmail = email.trim().toLowerCase();
 
-    // Only one seller account is allowed
+    const existingSeller = sellers.find(
+      (seller) => seller.email?.trim().toLowerCase() === normalizedEmail,
+    );
+
     if (existingSeller) {
       return res.status(409).json({
-        message: "Seller account already exists. Please login.",
+        message: "An account with this email already exists. Please login.",
       });
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    const seller = {
-      id: "seller-1",
+    const newSeller = {
+      id: crypto.randomUUID(),
       name: name.trim(),
-      email: email.trim().toLowerCase(),
+      email: normalizedEmail,
       password: hashedPassword,
     };
 
-    saveSeller(seller);
+    sellers.push(newSeller);
+    saveSellers(sellers);
 
     return res.status(201).json({
       message: "Seller account created successfully",
@@ -76,23 +91,20 @@ router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (!email?.trim() || !password) {
       return res.status(400).json({
         message: "Email and password are required",
       });
     }
 
-    const seller = readSeller();
-
-    if (!seller) {
-      return res.status(401).json({
-        message: "No seller account found. Please register first.",
-      });
-    }
-
+    const sellers = readSellers();
     const normalizedEmail = email.trim().toLowerCase();
 
-    if (seller.email !== normalizedEmail) {
+    const seller = sellers.find(
+      (item) => item.email?.trim().toLowerCase() === normalizedEmail,
+    );
+
+    if (!seller) {
       return res.status(401).json({
         message: "Invalid email or password",
       });
