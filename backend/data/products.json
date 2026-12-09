@@ -1,5 +1,18 @@
 [
   {
+    "id": "c2b674a3-093e-4632-b950-986c664ff192",
+    "name": "Icey Aurora Tulle Dress",
+    "description": "Icey Aurora Tulle Dress",
+    "price": 1000,
+    "category": "Kids",
+    "stock": 1,
+    "image": "https://www.foreverkidz.in/cdn/shop/files/WhatsApp_Image_2026-03-16_at_5.16.11_PM.jpg?v=1773661668",
+    "tag": "NEW",
+    "createdAt": "2026-12-05T07:45:37.999Z",
+    "subcategory": "Dresses",
+    "updatedAt": "2026-12-05T07:48:02.314Z"
+  },
+  {
     "id": "5030bfd4-9c79-4359-b055-1e50af469833",
     "name": "Pink Dress",
     "description": "cute pink dress",

@@ -1,6 +1,14 @@
-{
-  "id": "seller-1",
-  "name": "Harshada Aade",
-  "email": "harshadaaade6@gmail.com",
-  "password": "$2b$12$pA8t3ehZqLrVRqxgY/GfduxQCP48Mx5WwNZSprweYfsSKoufwq5Q."
-}
+[
+  {
+    "id": "seller-1",
+    "name": "Harshada Aade",
+    "email": "harshadaaade6@gmail.com",
+    "password": "$2b$12$pA8t3ehZqLrVRqxgY/GfduxQCP48Mx5WwNZSprweYfsSKoufwq5Q."
+  },
+  {
+    "id": "43f9d3ad-e459-4ac9-9c5a-250d693fe8df",
+    "name": "Harshada Aade",
+    "email": "harshada@gmail.com",
+    "password": "$2b$12$fzqur/5sIAeXPHDAGMHJp.r7Jd5ljRnxqgpPm4RNdZEYiFXUWEzhy"
+  }
+]
