@@ -1,3 +1,4 @@
+import "./SellerLogin.css";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { loginSeller } from "../services/sellerApi";
@@ -5,7 +6,6 @@ import { loginSeller } from "../services/sellerApi";
 const SellerLogin = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -23,12 +23,16 @@ const SellerLogin = () => {
         password,
       });
 
+      if (!data.token || !data.seller) {
+        throw new Error("Invalid login response.");
+      }
+
       localStorage.setItem("sellerToken", data.token);
       localStorage.setItem("sellerName", data.seller.name);
 
-      navigate("/seller/dashboard");
+      navigate("/seller/dashboard", { replace: true });
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Login failed.");
     } finally {
       setLoading(false);
     }
@@ -42,7 +46,6 @@ const SellerLogin = () => {
         </Link>
 
         <p className="seller-welcome">SELLER PORTAL</p>
-
         <h1>Welcome Back</h1>
 
         <p className="seller-description">
@@ -54,7 +57,6 @@ const SellerLogin = () => {
         <form onSubmit={handleSubmit}>
           <div className="seller-form-group">
             <label>Email Address</label>
-
             <input
               type="email"
               placeholder="Enter your email"
@@ -66,7 +68,6 @@ const SellerLogin = () => {
 
           <div className="seller-form-group">
             <label>Password</label>
-
             <input
               type="password"
               placeholder="Enter your password"
@@ -76,7 +77,11 @@ const SellerLogin = () => {
             />
           </div>
 
-          <button type="submit" className="seller-login-btn" disabled={loading}>
+          <button
+            type="submit"
+            className="seller-login-btn"
+            disabled={loading}
+          >
             {loading ? "LOGGING IN..." : "LOGIN TO DASHBOARD"}
           </button>
         </form>

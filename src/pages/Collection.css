@@ -1,0 +1,261 @@
+
+.collection-page {
+  background: #faf8f4;
+  color: #302820;
+  min-height: 100vh;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* HERO */
+
+.collection-hero {
+  min-height: 420px;
+  display: flex;
+  align-items: center;
+  padding: 70px 9%;
+  background:
+    linear-gradient(90deg, rgba(35,29,24,0.78), rgba(35,29,24,0.2)),
+    url("https://images.unsplash.com/photo-1441986300917-64674bd600d8")
+    center/cover;
+  color: white;
+}
+
+.collection-hero-content {
+  max-width: 550px;
+}
+
+.collection-hero-content h1 {
+  font-size: clamp(38px, 6vw, 65px);
+  margin: 15px 0;
+}
+
+.collection-hero-content h4 {
+  letter-spacing: 3px;
+  font-size: 13px;
+}
+
+.collection-hero-content p {
+  line-height: 1.8;
+}
+
+.collection-hero-btn {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 14px 25px;
+  background: #f1e8dc;
+  color: #302820;
+  text-decoration: none;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+/* PRODUCTS */
+
+.collection-products {
+  padding: 65px 8%;
+}
+
+.collection-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.collection-heading h2 {
+  font-size: 34px;
+  margin: 10px 0;
+}
+
+.collection-heading p {
+  letter-spacing: 2px;
+  font-size: 11px;
+}
+
+.collection-heading span {
+  color: #81776d;
+}
+
+.collection-cart-counter {
+  text-decoration: none;
+  color: #302820;
+  border: 1px solid #302820;
+  padding: 12px 20px;
+}
+
+/* FILTERS */
+
+.collection-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 35px 0;
+}
+
+.collection-filters button {
+  padding: 10px 20px;
+  border: 1px solid #d8cfc3;
+  background: transparent;
+  color: #302820;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.collection-filters button:hover,
+.collection-filters button.active {
+  background: #302820;
+  color: white;
+}
+
+/* GRID */
+
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 25px;
+}
+
+.collection-card {
+  background: #fff;
+  overflow: hidden;
+}
+
+.collection-image {
+  height: 320px;
+  position: relative;
+  overflow: hidden;
+  background: #eee9e2;
+}
+
+.collection-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s;
+}
+
+.collection-card:hover .collection-image img {
+  transform: scale(1.05);
+}
+
+.collection-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: #302820;
+  color: white;
+  padding: 7px 12px;
+  font-size: 10px;
+}
+
+.collection-add-btn {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 14px;
+  border: none;
+  background: #302820;
+  color: white;
+  cursor: pointer;
+  opacity: 0;
+  transition: 0.3s;
+}
+
+.collection-card:hover .collection-add-btn {
+  opacity: 1;
+}
+
+.collection-info {
+  padding: 16px;
+}
+
+.collection-info p {
+  font-size: 12px;
+  color: #897d70;
+}
+
+.collection-info a {
+  text-decoration: none;
+  color: #302820;
+}
+
+.collection-info h3 {
+  font-size: 16px;
+  margin: 8px 0;
+}
+
+.collection-info strong {
+  font-size: 15px;
+}
+
+/* EMPTY */
+
+.collection-message {
+  text-align: center;
+  padding: 65px 15px;
+  color: #81776d;
+}
+
+/* PROMO */
+
+.collection-promo {
+  text-align: center;
+  padding: 65px 20px;
+  background: #e9e0d5;
+}
+
+.collection-promo h2 {
+  font-size: 30px;
+}
+
+.collection-promo a {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 13px 24px;
+  background: #302820;
+  color: white;
+  text-decoration: none;
+  font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+  .collection-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .collection-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .collection-image {
+    height: 240px;
+  }
+
+  .collection-products {
+    padding: 45px 5%;
+  }
+
+  .collection-heading h2 {
+    font-size: 25px;
+  }
+
+  .collection-add-btn {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 420px) {
+  .collection-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .collection-image {
+    height: 320px;
+  }
+}
