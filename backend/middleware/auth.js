@@ -1,3 +1,4 @@
+
 const jwt = require("jsonwebtoken");
 
 module.exports = (req, res, next) => {
@@ -14,7 +15,31 @@ module.exports = (req, res, next) => {
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    req.seller = decoded;
+    const sellerId =
+      decoded.sellerId ||
+      decoded.id ||
+      decoded._id ||
+      decoded.userId ||
+      decoded.seller?.id ||
+      decoded.seller?._id;
+
+    const sellerName =
+      decoded.name ||
+      decoded.sellerName ||
+      decoded.seller?.name ||
+      "";
+
+    if (!sellerId) {
+      return res.status(401).json({
+        message: "Seller ID missing from login token. Please login again.",
+      });
+    }
+
+    req.seller = {
+      ...decoded,
+      id: String(sellerId),
+      name: sellerName,
+    };
 
     next();
   } catch (error) {

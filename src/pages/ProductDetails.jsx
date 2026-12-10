@@ -1,87 +1,106 @@
-import React, { useState, useEffect } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import kidsProducts from "../data/kidsProducts";
+import womenProducts from "../data/womenProducts";
+import React, { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+
 import { useCart } from "../context/CartContext";
+import menProducts from "../data/menProducts";
 import "./ProductDetails.css";
-import { useLayoutEffect } from "react";
+
+const API_URL = "http://localhost:5000/api/products";
+
+const normalize = (value) =>
+  String(value || "")
+    .trim()
+    .toLowerCase();
 
 const ProductDetails = () => {
+  const { id } = useParams();
   const location = useLocation();
-  useLayoutEffect(() => {
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: "instant",
-    });
-  }, [location.pathname, location.key]);
   const navigate = useNavigate();
-
-  const product = location.state?.product;
-  const previousPage = location.state?.from || "/men";
 
   const { addToCart } = useCart();
 
+  const [product, setProduct] = useState(location.state?.product || null);
+
+  const [allProducts, setAllProducts] = useState([
+    ...menProducts,
+    ...kidsProducts,
+    ...womenProducts,
+  ]);
   const [quantity, setQuantity] = useState(1);
-  const [added, setAdded] = useState(false);
-  const [allProducts, setAllProducts] = useState([]);
 
-  const mainCategory = previousPage.replace("/", "").toLowerCase();
+  const previousPage = location.state?.from || "/men";
 
-  // Fetch all backend products
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await fetch("http://localhost:5000/api/products");
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch products");
-        }
-
+        const response = await fetch(API_URL);
         const data = await response.json();
 
-        setAllProducts(Array.isArray(data) ? data : data.products || []);
+        const products = Array.isArray(data) ? data : data.products || [];
+
+        const formattedProducts = products.map((item) => ({
+          ...item,
+          mainCategory: item.category,
+          category: item.subcategory || "Other",
+          image: item.image?.startsWith("http")
+            ? item.image
+            : `http://localhost:5000${item.image}`,
+        }));
+
+        const combinedProducts = [
+          ...menProducts,
+          ...kidsProducts,
+          ...womenProducts,
+          ...formattedProducts,
+        ];
+
+        setAllProducts(combinedProducts);
+
+        const currentProduct = combinedProducts.find(
+          (item) => String(item._id || item.id) === String(id),
+        );
+
+        if (currentProduct) {
+          setProduct(currentProduct);
+        }
       } catch (error) {
-        console.error("Related products error:", error);
+        console.error("Error fetching products:", error);
       }
     };
 
     fetchProducts();
-  }, []);
+  }, [id]);
 
-  if (!product) {
-    return (
-      <div className="product-not-found">
-        <h2>Product not found</h2>
-        <p>Please select a product from our collection.</p>
-        <Link to={previousPage}>Back to Shopping</Link>
-      </div>
-    );
-  }
+  const collectionSlug = previousPage.split("/").filter(Boolean).pop();
 
-  const price = Number(product.price || 0);
-
-  // Convert backend image paths into complete URLs
-  const getProductImage = (item) => {
-    const image = item.image || item.imageUrl || "";
-
-    if (!image) return "";
-
-    return image.startsWith("http") ? image : `http://localhost:5000${image}`;
+  const collectionCategories = {
+    men: "Men",
+    women: "Women",
+    kids: "Kids",
+    perfumes: "Perfumes",
+    "beauty-skincare": "Beauty & Skincare",
+    accessories: "Accessories",
+    "bags-wallets": "Bags & Wallets",
+    footwear: "Footwear",
+    "lifestyle-home": "Lifestyle & Home",
   };
 
-  // Get other products from the same main category
+  const collectionCategory =
+    collectionCategories[collectionSlug] ||
+    product?.mainCategory ||
+    product?.category;
+
   const relatedProducts = allProducts
     .filter((item) => {
-      const itemCategory = (
-        item.category ||
-        item.mainCategory ||
-        item.gender ||
-        ""
-      ).toLowerCase();
+      const sameCollection =
+        normalize(item.mainCategory || item.category) ===
+        normalize(collectionCategory);
 
-      const currentId = String(product._id || product.id);
-      const itemId = String(item._id || item.id);
+      const differentProduct = String(item._id || item.id) !== String(id);
 
-      return itemCategory === mainCategory && itemId !== currentId;
+      return sameCollection && differentProduct;
     })
     .slice(0, 4);
 
@@ -89,47 +108,42 @@ const ProductDetails = () => {
     for (let i = 0; i < quantity; i++) {
       addToCart(product);
     }
-
-    setAdded(true);
   };
 
-  const handleRelatedProduct = (item) => {
-    navigate(`/product/${item._id || item.id}`, {
-      state: {
-        product: item,
-        from: previousPage,
-      },
-    });
-
-    window.scrollTo(0, 0);
-    setQuantity(1);
-    setAdded(false);
-  };
+  if (!product) {
+    return (
+      <div className="product-not-found">
+        <h2>Product Not Found</h2>
+        <p>Sorry, this product could not be found.</p>
+        <Link to={previousPage}>Back to Collection</Link>
+      </div>
+    );
+  }
 
   return (
     <div className="product-details-page">
       <div className="product-details-container">
-        {/* CONTINUE SHOPPING */}
+        {/* BACK BUTTON */}
         <Link to={previousPage} className="product-back">
-          ← Continue Shopping
+          ← Back to Collection
         </Link>
 
         {/* PRODUCT DETAILS */}
         <div className="product-details-content">
           <div className="product-details-image">
-            <img src={getProductImage(product)} alt={product.name} />
+            <img src={product.image} alt={product.name} />
           </div>
 
           <div className="product-details-info">
-            <p className="product-details-label">CITY COLLECTION</p>
+            {product.tag && (
+              <p className="product-details-label">{product.tag}</p>
+            )}
+
+            <p className="product-details-category">{product.category}</p>
 
             <h1>{product.name}</h1>
 
-            <p className="product-details-category">
-              {product.subcategory || product.category || "Fashion"}
-            </p>
-
-            <h2>₹{price.toLocaleString("en-IN")}</h2>
+            <h2>₹{product.price}</h2>
 
             <div className="product-details-divider"></div>
 
@@ -137,74 +151,115 @@ const ProductDetails = () => {
 
             <p className="product-description">
               {product.description ||
-                "Discover comfort and style with this City Collection essential. Designed to make your everyday look special."}
+                "Discover comfort, quality and timeless style with this product from City Collection."}
             </p>
 
-            <p className="product-stock">
-              {product.stock !== undefined
-                ? `Available stock: ${product.stock}`
-                : "Available"}
-            </p>
+            {product.stock !== undefined && (
+              <p className="product-stock">
+                {product.stock > 0
+                  ? `${product.stock} items available`
+                  : "Currently out of stock"}
+              </p>
+            )}
 
+            {/* QUANTITY */}
             <div className="product-quantity">
               <span>Quantity</span>
 
               <div className="product-quantity-controls">
-                <button onClick={() => setQuantity((q) => Math.max(1, q - 1))}>
+                <button
+                  onClick={() =>
+                    setQuantity((previous) => Math.max(1, previous - 1))
+                  }
+                >
                   −
                 </button>
 
                 <span>{quantity}</span>
 
-                <button onClick={() => setQuantity((q) => q + 1)}>+</button>
+                <button
+                  onClick={() => setQuantity((previous) => previous + 1)}
+                  disabled={
+                    product.stock !== undefined && quantity >= product.stock
+                  }
+                >
+                  +
+                </button>
               </div>
             </div>
 
-            <button className="product-add-cart" onClick={handleAddToCart}>
-              {added ? "ADDED TO CART ✓" : "ADD TO CART"}
+            {/* ADD TO CART */}
+            <button
+              className="product-add-cart"
+              onClick={handleAddToCart}
+              disabled={product.stock === 0}
+            >
+              ADD TO CART
             </button>
 
             <Link to="/cart" className="product-view-cart">
-              VIEW SHOPPING CART →
+              View Shopping Cart →
             </Link>
           </div>
         </div>
 
-        {/* YOU MAY ALSO LIKE */}
+        {/* RELATED PRODUCTS */}
         <section className="related-products">
           <div className="related-heading">
-            <p className="product-details-label">EXPLORE MORE</p>
+            <p className="product-details-label">DISCOVER MORE</p>
 
             <h2>You May Also Like</h2>
 
-            <p>Discover more styles from our collection.</p>
+            <p>More styles selected from this collection.</p>
           </div>
 
           {relatedProducts.length > 0 ? (
             <div className="related-products-grid">
-              {relatedProducts.map((item) => (
-                <div className="related-product-card" key={item._id || item.id}>
-                  <div
-                    className="related-product-image"
-                    onClick={() => handleRelatedProduct(item)}
-                  >
-                    <img src={getProductImage(item)} alt={item.name} />
+              {relatedProducts.map((item) => {
+                const itemId = item._id || item.id;
+
+                return (
+                  <div className="related-product-card" key={itemId}>
+                    <Link
+                      to={`/product/${itemId}`}
+                      state={{
+                        product: item,
+                        from: previousPage,
+                      }}
+                      className="related-product-image"
+                    >
+                      <img src={item.image} alt={item.name} />
+                    </Link>
+
+                    <div className="related-product-info">
+                      <h3>
+                        <Link
+                          to={`/product/${itemId}`}
+                          state={{
+                            product: item,
+                            from: previousPage,
+                          }}
+                          style={{
+                            color: "inherit",
+                            textDecoration: "none",
+                          }}
+                        >
+                          {item.name}
+                        </Link>
+                      </h3>
+
+                      <p>₹{item.price}</p>
+
+                      <button onClick={() => addToCart(item)}>
+                        ADD TO CART
+                      </button>
+                    </div>
                   </div>
-
-                  <div className="related-product-info">
-                    <h3 onClick={() => handleRelatedProduct(item)}>
-                      {item.name}
-                    </h3>
-
-                    <p>₹{Number(item.price || 0).toLocaleString("en-IN")}</p>
-
-                    <button onClick={() => addToCart(item)}>ADD TO CART</button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
-            <p className="related-empty">More products coming soon!</p>
+            <p className="related-empty">More products coming soon.</p>
           )}
         </section>
       </div>

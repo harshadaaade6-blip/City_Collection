@@ -1,4 +1,11 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 const CartContext = createContext();
 
@@ -15,9 +22,16 @@ export const CartProvider = ({ children }) => {
     }
   });
 
+  const [notification, setNotification] = useState("");
+  const notificationTimer = useRef(null);
+
   useEffect(() => {
     localStorage.setItem("city-collection-cart", JSON.stringify(cartItems));
   }, [cartItems]);
+
+  useEffect(() => {
+    return () => clearTimeout(notificationTimer.current);
+  }, []);
 
   const addToCart = (product) => {
     const key = getProductKey(product);
@@ -29,12 +43,20 @@ export const CartProvider = ({ children }) => {
         return items.map((item) =>
           item.cartKey === key
             ? { ...item, quantity: item.quantity + 1 }
-            : item,
+            : item
         );
       }
 
       return [...items, { ...product, cartKey: key, quantity: 1 }];
     });
+
+    setNotification(`${product.name} added to cart!`);
+
+    clearTimeout(notificationTimer.current);
+
+    notificationTimer.current = setTimeout(() => {
+      setNotification("");
+    }, 2500);
   };
 
   const updateQuantity = (key, quantity) => {
@@ -42,22 +64,27 @@ export const CartProvider = ({ children }) => {
 
     setCartItems((items) =>
       items.map((item) =>
-        item.cartKey === key ? { ...item, quantity } : item,
-      ),
+        item.cartKey === key ? { ...item, quantity } : item
+      )
     );
   };
 
   const removeFromCart = (key) => {
-    setCartItems((items) => items.filter((item) => item.cartKey !== key));
+    setCartItems((items) =>
+      items.filter((item) => item.cartKey !== key)
+    );
   };
 
   const clearCart = () => setCartItems([]);
 
-  const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
+  const cartCount = cartItems.reduce(
+    (total, item) => total + item.quantity,
+    0
+  );
 
   const cartTotal = cartItems.reduce(
     (total, item) => total + Number(item.price || 0) * item.quantity,
-    0,
+    0
   );
 
   return (
@@ -73,6 +100,27 @@ export const CartProvider = ({ children }) => {
       }}
     >
       {children}
+
+      {notification && (
+        <div
+          role="status"
+          style={{
+            position: "fixed",
+            bottom: "30px",
+            right: "30px",
+            background: "#302820",
+            color: "#fff",
+            padding: "16px 24px",
+            borderRadius: "8px",
+            boxShadow: "0 4px 15px rgba(0,0,0,0.2)",
+            zIndex: 9999,
+            fontSize: "14px",
+            fontWeight: "500",
+          }}
+        >
+          ✓ {notification}
+        </div>
+      )}
     </CartContext.Provider>
   );
 };
