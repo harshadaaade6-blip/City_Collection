@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./Home.css";
@@ -80,9 +79,7 @@ const Home = () => {
 
         const data = await response.json();
 
-        const productList = Array.isArray(data)
-          ? data
-          : data.products || [];
+        const productList = Array.isArray(data) ? data : data.products || [];
 
         const formattedProducts = productList.map((product) => {
           const image = product.image || product.imageUrl || "";
@@ -122,7 +119,6 @@ const Home = () => {
 
   return (
     <div className="home-page">
-
       {/* HERO SECTION */}
       <section className="home-hero">
         <div className="hero-content">
@@ -135,20 +131,18 @@ const Home = () => {
           </h1>
 
           <p className="hero-description">
-            Explore fashion, beauty and lifestyle essentials
-            that bring comfort, confidence and style into your
-            everyday life.
+            Explore fashion, beauty and lifestyle essentials that bring comfort,
+            confidence and style into your everyday life.
           </p>
 
-          <Link to="/men" className="hero-button">
+          <a href="#categories" className="hero-button">
             SHOP COLLECTION →
-          </Link>
+          </a>
         </div>
       </section>
 
       {/* CATEGORY SECTION */}
       <section className="home-categories section-padding">
-
         <div className="section-heading">
           <p>EXPLORE OUR COLLECTION</p>
           <h2>Shop By Category</h2>
@@ -164,11 +158,7 @@ const Home = () => {
               className="category-card"
               key={category.name}
             >
-              <img
-                src={category.image}
-                alt={category.name}
-                loading="lazy"
-              />
+              <img src={category.image} alt={category.name} loading="lazy" />
 
               <div className="category-overlay">
                 <h3>{category.name}</h3>
@@ -178,26 +168,18 @@ const Home = () => {
             </Link>
           ))}
         </div>
-
       </section>
 
       {/* NEW ARRIVALS */}
-      <section
-        className="home-products section-padding"
-        id="new-arrivals"
-      >
-
+      <section className="home-products section-padding" id="new-arrivals">
         <div className="section-heading">
           <p>JUST ARRIVED</p>
           <h2>New Arrivals</h2>
-          <span>
-            Discover the latest additions to our collection.
-          </span>
+          <span>Discover the latest additions to our collection.</span>
         </div>
 
         {newArrivals.length > 0 ? (
           <div className="home-product-grid">
-
             {newArrivals.map((product) => (
               <Link
                 to={`/product/${product._id || product.id}`}
@@ -205,35 +187,23 @@ const Home = () => {
                 className="home-product-card"
                 key={product._id || product.id || product.name}
               >
-
                 <div className="home-product-image">
-
                   {product.image ? (
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                    />
+                    <img src={product.image} alt={product.name} />
                   ) : (
-                    <div className="home-no-image">
-                      No Image
-                    </div>
+                    <div className="home-no-image">No Image</div>
                   )}
 
                   <span className="new-tag">NEW</span>
-
                 </div>
 
                 <div className="home-product-info">
                   <h3>{product.name}</h3>
 
-                  <p>
-                    ₹{Number(product.price || 0).toLocaleString("en-IN")}
-                  </p>
+                  <p>₹{Number(product.price || 0).toLocaleString("en-IN")}</p>
                 </div>
-
               </Link>
             ))}
-
           </div>
         ) : (
           <p className="home-empty-message">
@@ -242,47 +212,36 @@ const Home = () => {
         )}
 
         <div className="section-button">
-          <Link to="/category/perfumes">
-            EXPLORE COLLECTIONS →
-          </Link>
+          <Link to="/category/perfumes">EXPLORE COLLECTIONS →</Link>
         </div>
-
       </section>
 
       {/* SPECIAL OFFER */}
       <section className="home-offer">
         <div className="offer-content">
-
           <p>THE CITY COLLECTION EDIT</p>
 
           <h2>Style More. Live More.</h2>
 
           <span>
-            Fashion, fragrances, beauty and lifestyle.
-            Everything you love, in one place.
+            Fashion, fragrances, beauty and lifestyle. Everything you love, in
+            one place.
           </span>
 
-          <Link to="/category/beauty-skincare">
-            EXPLORE NOW →
-          </Link>
-
+          <Link to="/category/beauty-skincare">EXPLORE NOW →</Link>
         </div>
       </section>
 
       {/* FEATURED COLLECTION */}
-      <section className="home-products section-padding">
-
+      <section className="home-categories section-padding" id="categories">
         <div className="section-heading">
           <p>OUR FAVOURITES</p>
           <h2>Featured Collection</h2>
-          <span>
-            Some styles worth checking out.
-          </span>
+          <span>Some styles worth checking out.</span>
         </div>
 
         {bestSellers.length > 0 ? (
           <div className="home-product-grid">
-
             {bestSellers.map((product) => (
               <Link
                 to={`/product/${product._id || product.id}`}
@@ -290,101 +249,72 @@ const Home = () => {
                 className="home-product-card"
                 key={product._id || product.id || product.name}
               >
-
                 <div className="home-product-image">
-
                   {product.image ? (
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                    />
+                    <img src={product.image} alt={product.name} />
                   ) : (
-                    <div className="home-no-image">
-                      No Image
-                    </div>
+                    <div className="home-no-image">No Image</div>
                   )}
-
                 </div>
 
                 <div className="home-product-info">
                   <h3>{product.name}</h3>
 
-                  <p>
-                    ₹{Number(product.price || 0).toLocaleString("en-IN")}
-                  </p>
+                  <p>₹{Number(product.price || 0).toLocaleString("en-IN")}</p>
                 </div>
-
               </Link>
             ))}
-
           </div>
         ) : (
           <p className="home-empty-message">
             Featured products will appear here soon.
           </p>
         )}
-
       </section>
 
       {/* WHY CHOOSE US */}
       <section className="home-benefits section-padding">
-
         <div className="section-heading">
           <p>THE CITY PROMISE</p>
           <h2>Why Choose Us?</h2>
         </div>
 
         <div className="benefit-grid">
-
           <div className="benefit-card">
             <span>✦</span>
             <h3>Quality Products</h3>
-            <p>
-              Carefully selected products for everyday living.
-            </p>
+            <p>Carefully selected products for everyday living.</p>
           </div>
 
           <div className="benefit-card">
             <span>♡</span>
             <h3>Made For Everyone</h3>
-            <p>
-              Collections for men, women, kids and more.
-            </p>
+            <p>Collections for men, women, kids and more.</p>
           </div>
 
           <div className="benefit-card">
             <span>↗</span>
             <h3>Easy Shopping</h3>
-            <p>
-              A simple and convenient shopping experience.
-            </p>
+            <p>A simple and convenient shopping experience.</p>
           </div>
 
           <div className="benefit-card">
             <span>✓</span>
             <h3>Customer First</h3>
-            <p>
-              Your shopping experience matters to us.
-            </p>
+            <p>Your shopping experience matters to us.</p>
           </div>
-
         </div>
-
       </section>
 
       {/* NEWSLETTER */}
       <section className="home-newsletter">
-
         <p>STAY IN THE LOOP</p>
 
         <h2>A Little More Style In Your Inbox.</h2>
 
-        <span>
-          Subscribe for updates about new collections and offers.
-        </span>
+        <span>Subscribe for updates about new collections and offers.</span>
 
         <form onSubmit={handleSubscribe}>
-
           <input
             type="email"
             placeholder="Enter your email address"
@@ -393,41 +323,30 @@ const Home = () => {
             required
           />
 
-          <button type="submit">
-            SUBSCRIBE
-          </button>
-
+          <button type="submit">SUBSCRIBE</button>
         </form>
 
         {subscribed && (
-          <p className="subscribe-success">
-            Thank you for subscribing!
-          </p>
+          <p className="subscribe-success">Thank you for subscribing!</p>
         )}
-
       </section>
 
       {/* FOOTER */}
       <footer className="home-footer">
-
         <div className="footer-grid">
-
           <div className="footer-about">
-
             <h2>
               CITY <span>COLLECTION</span>
             </h2>
 
             <p>
-              Discover fashion, beauty and lifestyle
-              essentials for every day and every mood.
+              Discover fashion, beauty and lifestyle essentials for every day
+              and every mood.
             </p>
-
           </div>
 
           {/* QUICK LINKS */}
           <div>
-
             <h3>QUICK LINKS</h3>
 
             <Link to="/">Home</Link>
@@ -435,12 +354,10 @@ const Home = () => {
             <Link to="/men">Men</Link>
             <Link to="/women">Women</Link>
             <Link to="/kids">Kids</Link>
-
           </div>
 
           {/* SHOPPING */}
           <div>
-
             <h3>EXPLORE MORE</h3>
 
             <Link to="/category/perfumes">Perfumes</Link>
@@ -449,12 +366,10 @@ const Home = () => {
             <Link to="/category/bags-wallets">Bags & Wallets</Link>
             <Link to="/category/footwear">Footwear</Link>
             <Link to="/category/lifestyle-home">Lifestyle & Home</Link>
-
           </div>
 
           {/* CONTACT */}
           <div>
-
             <h3>CONTACT</h3>
 
             <p>Email: citycollection@example.com</p>
@@ -463,22 +378,15 @@ const Home = () => {
 
             <Link to="/cart">Shopping Cart</Link>
             <Link to="/seller/login">Seller Login</Link>
-
           </div>
-
         </div>
 
         <div className="footer-bottom">
-
           <p>
-            © {new Date().getFullYear()} City Collection.
-            All Rights Reserved.
+            © {new Date().getFullYear()} City Collection. All Rights Reserved.
           </p>
-
         </div>
-
       </footer>
-
     </div>
   );
 };

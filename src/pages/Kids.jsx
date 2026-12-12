@@ -1,8 +1,10 @@
 
 import React, { useState, useEffect } from "react";
 import { useCart } from "../context/CartContext";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import kidsProducts from "../data/kidsProducts";
+import { useWishlist } from "../hooks/useWishlist";
+import WishlistToast from "../components/WishlistButton";
 import "./Kids.css";
 
 const Kids = () => {
@@ -10,6 +12,9 @@ const Kids = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
 
   const { cartCount, addToCart } = useCart();
+  const navigate = useNavigate();
+
+  const { wishlistIds, busyIds, toast, toggleWishlist } = useWishlist();
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -116,9 +121,10 @@ const Kids = () => {
         <div className="Kids-product-grid">
           {filteredProducts.map((product) => {
             const productId = product._id || product.id;
+            const id = String(productId);
 
             return (
-              <div className="Kids-product-card" key={productId}>
+              <div className="Kids-product-card" key={id}>
 
                 <div className="Kids-product-image">
                   <Link
@@ -128,6 +134,20 @@ const Kids = () => {
                   >
                     <img src={product.image} alt={product.name} />
                   </Link>
+
+                  <button
+                    type="button"
+                    className={`Kids-wishlist-btn ${
+                      wishlistIds.has(id) ? "active" : ""
+                    }`}
+                    onClick={() =>
+                      toggleWishlist(productId, () => navigate("/user/login"))
+                    }
+                    disabled={busyIds.has(id)}
+                    aria-label="Toggle wishlist"
+                  >
+                    {wishlistIds.has(id) ? "♥" : "♡"}
+                  </button>
 
                   {product.tag && (
                     <span className="Kids-product-tag">
@@ -177,6 +197,8 @@ const Kids = () => {
         <p>Good style starts with the right essentials.</p>
         <a href="#Kids-products">EXPLORE COLLECTION →</a>
       </section>
+
+      <WishlistToast toast={toast} />
 
     </div>
   );

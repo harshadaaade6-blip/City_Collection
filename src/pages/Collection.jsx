@@ -1,7 +1,12 @@
 
 import React, { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import {
+  getWishlist,
+  addToWishlist,
+  removeFromWishlist,
+} from "../services/wishlistService";
 import "./Collection.css";
 
 const API_URL = "http://localhost:5000/api/products";
@@ -47,6 +52,7 @@ const collections = {
 
 const Collection = () => {
   const { slug } = useParams();
+  const navigate = useNavigate();
   const { cartCount, addToCart } = useCart();
 
   const currentCollection = collections[slug];
@@ -55,6 +61,10 @@ const Collection = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [loading, setLoading] = useState(true);
 
+  const [wishlistIds, setWishlistIds] = useState(new Set());
+  const [wishlistBusy, setWishlistBusy] = useState(new Set());
+
+  // LOAD PRODUCTS
   useEffect(() => {
     setSelectedCategory("All");
 
@@ -96,7 +106,69 @@ const Collection = () => {
     if (currentCollection) {
       fetchProducts();
     }
-  }, [slug, currentCollection]);
+  }, [slug]);
+
+  // LOAD CUSTOMER WISHLIST
+  useEffect(() => {
+    const fetchWishlist = async () => {
+      if (!localStorage.getItem("customerToken")) {
+        setWishlistIds(new Set());
+        return;
+      }
+
+      try {
+        const data = await getWishlist();
+
+        setWishlistIds(
+          new Set(data.map((item) => String(item._id || item.id)))
+        );
+      } catch (error) {
+        console.error("Error loading wishlist:", error);
+      }
+    };
+
+    fetchWishlist();
+  }, []);
+
+  // ADD OR REMOVE WISHLIST
+  const handleWishlist = async (productId) => {
+    if (!localStorage.getItem("customerToken")) {
+      alert("Please login as a customer to use your wishlist.");
+      navigate("/user/login");
+      return;
+    }
+
+    const id = String(productId);
+
+    if (wishlistBusy.has(id)) return;
+
+    setWishlistBusy((previous) => new Set(previous).add(id));
+
+    try {
+      if (wishlistIds.has(id)) {
+        await removeFromWishlist(id);
+
+        setWishlistIds((previous) => {
+          const updated = new Set(previous);
+          updated.delete(id);
+          return updated;
+        });
+      } else {
+        await addToWishlist(id);
+
+        setWishlistIds((previous) => new Set(previous).add(id));
+      }
+    } catch (error) {
+      console.error("Wishlist error:", error);
+      alert(error.message || "Unable to update wishlist. Please login again.");
+    } finally {
+      setWishlistBusy((previous) => {
+        const updated = new Set(previous);
+        updated.delete(id);
+        return updated;
+      });
+    }
+  };
 
   if (!currentCollection) {
     return (
@@ -137,10 +209,7 @@ const Collection = () => {
       </section>
 
       {/* PRODUCTS */}
-      <section
-        className="collection-products"
-        id="collection-products"
-      >
+      <section className="collection-products" id="collection-products">
         <div className="collection-heading">
           <div>
             <p>CURATED FOR YOU</p>
@@ -158,9 +227,7 @@ const Collection = () => {
           {categories.map((item) => (
             <button
               key={item}
-              className={
-                selectedCategory === item ? "active" : ""
-              }
+              className={selectedCategory === item ? "active" : ""}
               onClick={() => setSelectedCategory(item)}
             >
               {item}
@@ -175,13 +242,13 @@ const Collection = () => {
           <div className="collection-grid">
             {filteredProducts.map((product) => {
               const productId = product._id || product.id;
+              const id = String(productId);
+              const isWishlisted = wishlistIds.has(id);
 
               return (
-                <div
-                  className="collection-card"
-                  key={productId}
-                >
+                <div className="collection-card" key={id}>
                   <div className="collection-image">
+
                     <Link
                       to={`/product/${productId}`}
                       state={{
@@ -189,11 +256,30 @@ const Collection = () => {
                         from: `/category/${slug}`,
                       }}
                     >
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                      />
+                      <img src={product.image} alt={product.name} />
                     </Link>
+
+                    {/* WISHLIST HEART */}
+                    <button
+                      type="button"
+                      className={`collection-wishlist-btn ${
+                        isWishlisted ? "wishlisted" : ""
+                      }`}
+                      onClick={() => handleWishlist(productId)}
+                      disabled={wishlistBusy.has(id)}
+                      aria-label={
+                        isWishlisted
+                          ? "Remove from wishlist"
+                          : "Add to wishlist"
+                      }
+                      title={
+                        isWishlisted
+                          ? "Remove from wishlist"
+                          : "Add to wishlist"
+                      }
+                    >
+                      {isWishlisted ? "♥" : "♡"}
+                    </button>
 
                     {product.tag && (
                       <span className="collection-tag">

@@ -1,0 +1,40 @@
+
+.wishlist-toast {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  z-index: 9999;
+  background: #352b25;
+  color: #fff;
+  padding: 15px 24px;
+  border-radius: 5px;
+  font-size: 14px;
+  letter-spacing: 0.3px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.18);
+  animation: toastAppear 0.3s ease;
+}
+
+.wishlist-toast.error {
+  background: #a34b45;
+}
+
+@keyframes toastAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .wishlist-toast {
+    left: 15px;
+    right: 15px;
+    bottom: 20px;
+    text-align: center;
+  }
+}
