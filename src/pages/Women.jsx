@@ -1,8 +1,10 @@
 
 import React, { useState, useEffect } from "react";
 import { useCart } from "../context/CartContext";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import womenProducts from "../data/womenProducts";
+import { useWishlist } from "../hooks/useWishlist";
+import WishlistToast from "../components/WishlistButton";
 import "./Women.css";
 
 const Women = () => {
@@ -10,6 +12,9 @@ const Women = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
 
   const { cartCount, addToCart } = useCart();
+  const navigate = useNavigate();
+
+  const { wishlistIds, busyIds, toast, toggleWishlist } = useWishlist();
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -94,9 +99,9 @@ const Women = () => {
             </p>
           </div>
 
-          <div className="women-cart-counter">
+          <Link to="/cart" className="women-cart-counter">
             🛍️ Cart ({cartCount})
-          </div>
+          </Link>
         </div>
 
         <div className="women-filters">
@@ -116,11 +121,13 @@ const Women = () => {
         <div className="women-product-grid">
           {filteredProducts.map((product) => {
             const productId = product._id || product.id;
+            const id = String(productId);
 
             return (
-              <div className="women-product-card" key={productId}>
+              <div className="women-product-card" key={id}>
 
                 <div className="women-product-image">
+
                   <Link
                     to={`/product/${productId}`}
                     state={{ product, from: "/women" }}
@@ -128,6 +135,20 @@ const Women = () => {
                   >
                     <img src={product.image} alt={product.name} />
                   </Link>
+
+                  <button
+                    type="button"
+                    className={`women-wishlist-btn ${
+                      wishlistIds.has(id) ? "active" : ""
+                    }`}
+                    onClick={() =>
+                      toggleWishlist(productId, () => navigate("/user/login"))
+                    }
+                    disabled={busyIds.has(id)}
+                    aria-label="Toggle wishlist"
+                  >
+                    {wishlistIds.has(id) ? "♥" : "♡"}
+                  </button>
 
                   {product.tag && (
                     <span className="women-product-tag">
@@ -179,6 +200,8 @@ const Women = () => {
         <p>Fashion is an expression of you.</p>
         <a href="#women-products">EXPLORE COLLECTION →</a>
       </section>
+
+      <WishlistToast toast={toast} />
 
     </div>
   );

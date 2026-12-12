@@ -3,15 +3,18 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 const ScrollToTop = () => {
-  const { pathname } = useLocation();
+  const location = useLocation();
 
   useEffect(() => {
+    // Keep anchor links working, like SHOP COLLECTION
+    if (location.hash) return;
+
     window.scrollTo({
       top: 0,
       left: 0,
-      behavior: "instant",
+      behavior: "smooth",
     });
-  }, [pathname]);
+  }, [location.pathname, location.key, location.hash]);
 
   return null;
 };

@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
@@ -16,13 +17,19 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 // Routes
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/products", require("./routes/products"));
+
 const customerAuthRoutes = require("./routes/customerAuth");
+const wishlistRoutes = require("./routes/wishlist");
 
 app.use("/api/customer-auth", customerAuthRoutes);
+app.use("/api/wishlist", wishlistRoutes);
+
+// Home route
 app.get("/", (req, res) => {
   res.send("City Collection API is running!");
 });
 
+// Start server
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {

@@ -1,5 +1,19 @@
 [
   {
+    "id": "882fd2ca-179c-4620-b81c-7b9ec4d041b2",
+    "sellerId": "43f9d3ad-e459-4ac9-9c5a-250d693fe8df",
+    "sellerName": "Harshada Aade",
+    "name": "Wallpaper",
+    "description": "",
+    "price": 491,
+    "category": "Lifestyle & Home",
+    "stock": 2,
+    "image": "/uploads/989369cf-952d-4875-89c2-ba33d7b0b192.jpeg",
+    "tag": "BESTSELLER",
+    "subcategory": "Home Decor",
+    "createdAt": "2026-12-12T09:31:44.256Z"
+  },
+  {
     "id": "3a1f6ba4-3d4d-48ec-bffc-709aee4d7a35",
     "sellerId": "43f9d3ad-e459-4ac9-9c5a-250d693fe8df",
     "sellerName": "Harshada Aade",

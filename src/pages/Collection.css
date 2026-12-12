@@ -259,3 +259,42 @@
     height: 320px;
   }
 }
+
+/* WISHLIST HEART BUTTON */
+
+.collection-image {
+  position: relative;
+}
+
+.collection-wishlist-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: #fffdf9;
+  color: #403329;
+  font-size: 25px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  transition: all 0.25s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.collection-wishlist-btn:hover {
+  transform: scale(1.1);
+}
+
+.collection-wishlist-btn.wishlisted {
+  color: #a34b45;
+}
+
+.collection-wishlist-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

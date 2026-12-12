@@ -1,8 +1,10 @@
 
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import menProducts from "../data/menProducts";
+import { useWishlist } from "../hooks/useWishlist";
+import WishlistToast from "../components/WishlistButton";
 import "./Men.css";
 
 const API_URL = "http://localhost:5000/api/products";
@@ -12,11 +14,16 @@ const Men = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
 
   const { cartCount, addToCart } = useCart();
+  const navigate = useNavigate();
+
+  const { wishlistIds, busyIds, toast, toggleWishlist } = useWishlist();
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         const response = await fetch(API_URL);
+        if (!response.ok) throw new Error("Failed to fetch products");
+
         const data = await response.json();
 
         const products = Array.isArray(data)
@@ -34,7 +41,9 @@ const Men = () => {
             category: product.subcategory || "Other",
             image: product.image?.startsWith("http")
               ? product.image
-              : `http://localhost:5000${product.image}`,
+              : product.image
+                ? `http://localhost:5000${product.image}`
+                : "",
             tag: product.tag || "",
           }));
 
@@ -69,7 +78,6 @@ const Men = () => {
   return (
     <div className="men-page">
 
-      {/* HERO SECTION */}
       <section className="men-hero">
         <div className="men-hero-content">
           <p>THE CITY COLLECTION</p>
@@ -84,7 +92,6 @@ const Men = () => {
         </div>
       </section>
 
-      {/* COLLECTION SECTION */}
       <section className="men-collection" id="men-collection">
 
         <div className="men-heading">
@@ -101,7 +108,6 @@ const Men = () => {
           </Link>
         </div>
 
-        {/* FILTERS */}
         <div className="men-filters">
           {categories.map((category) => (
             <button
@@ -116,29 +122,37 @@ const Men = () => {
           ))}
         </div>
 
-        {/* PRODUCTS */}
         <div className="men-product-grid">
           {filteredProducts.map((product) => {
             const productId = product._id || product.id;
+            const id = String(productId);
 
             return (
-              <div className="men-product-card" key={productId}>
+              <div className="men-product-card" key={id}>
 
                 <div className="men-product-image">
 
                   <Link
                     to={`/product/${productId}`}
-                    state={{
-                      product,
-                      from: "/men",
-                    }}
+                    state={{ product, from: "/men" }}
                     className="product-image-link"
                   >
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                    />
+                    <img src={product.image} alt={product.name} />
                   </Link>
+
+                  <button
+                    type="button"
+                    className={`men-wishlist-btn ${
+                      wishlistIds.has(id) ? "active" : ""
+                    }`}
+                    onClick={() =>
+                      toggleWishlist(productId, () => navigate("/user/login"))
+                    }
+                    disabled={busyIds.has(id)}
+                    aria-label="Toggle wishlist"
+                  >
+                    {wishlistIds.has(id) ? "♥" : "♡"}
+                  </button>
 
                   {product.tag && (
                     <span className="men-product-tag">
@@ -163,17 +177,14 @@ const Men = () => {
 
                   <Link
                     to={`/product/${productId}`}
-                    state={{
-                      product,
-                      from: "/men",
-                    }}
+                    state={{ product, from: "/men" }}
                     className="product-name-link"
                   >
                     <h3>{product.name}</h3>
                   </Link>
 
                   <p className="men-product-price">
-                    ₹{product.price}
+                    ₹{Number(product.price).toLocaleString("en-IN")}
                   </p>
 
                 </div>
@@ -190,7 +201,6 @@ const Men = () => {
 
       </section>
 
-      {/* PROMO SECTION */}
       <section className="men-promo">
         <h2>Style That Speaks.</h2>
         <p>
@@ -200,6 +210,8 @@ const Men = () => {
           SHOP THE COLLECTION
         </a>
       </section>
+
+      <WishlistToast toast={toast} />
 
     </div>
   );
