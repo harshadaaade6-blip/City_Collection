@@ -1,42 +1,37 @@
-
 /* =========================================
    CITY COLLECTION
-   GLOBAL DESIGN SYSTEM — LAVENDER DREAM 💜
-========================================= */
-
-/* =========================================
-   1. GLOBAL COLOUR VARIABLES
+   GLOBAL DESIGN SYSTEM — WARM BEIGE
 ========================================= */
 
 :root {
   /* Brand colours */
-  --lavender-bg: #F5F0FA;
-  --soft-lavender: #E8DDF5;
-  --lilac: #C6A9E8;
-  --royal-purple: #9272B8;
-  --deep-plum: #383044;
+  --lavender-bg: #faf8f4;
+  --soft-lavender: #e9e1d5;
+  --lilac: #c9b49d;
+  --royal-purple: #9b795b;
+  --deep-plum: #302820;
 
   /* Supporting colours */
-  --white: #FFFFFF;
-  --light-white: #FCFAFE;
-  --muted-text: #8C8495;
-  --border-color: #E8DDF5;
-  --success: #63866C;
-  --danger: #B65F72;
+  --white: #ffffff;
+  --light-white: #fffefa;
+  --muted-text: #81776d;
+  --border-color: #e8dfd3;
+  --success: #63866c;
+  --danger: #b65f72;
 
   /* Backgrounds */
-  --page-background: #F5F0FA;
-  --card-background: #FFFFFF;
-  --section-background: #E8DDF5;
+  --page-background: #faf8f4;
+  --card-background: #fffefa;
+  --section-background: #eae2d6;
 
   /* Typography */
   --font-main: "Segoe UI", Arial, sans-serif;
   --font-heading: "Segoe UI", Arial, sans-serif;
 
   /* Shadows */
-  --shadow-small: 0 4px 15px rgba(56, 48, 68, 0.06);
-  --shadow-medium: 0 10px 30px rgba(56, 48, 68, 0.10);
-  --shadow-large: 0 18px 45px rgba(56, 48, 68, 0.14);
+  --shadow-small: 0 4px 15px rgba(48, 40, 32, 0.06);
+  --shadow-medium: 0 10px 30px rgba(48, 40, 32, 0.10);
+  --shadow-large: 0 18px 45px rgba(48, 40, 32, 0.14);
 
   /* Borders */
   --radius-small: 8px;
@@ -49,7 +44,7 @@
 
   font-family: var(--font-main);
   color: var(--deep-plum);
-  background: var(--page-background);
+  background-color: var(--page-background);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -57,11 +52,11 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* =========================================
-   2. RESET
-========================================= */
+/* RESET */
 
-* {
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -70,19 +65,18 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 90px;
+  background-color: var(--page-background);
 }
 
 body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-
   font-family: var(--font-main);
   font-size: 15px;
   line-height: 1.6;
-
   color: var(--deep-plum);
-  background: var(--page-background);
+  background-color: var(--page-background);
 }
 
 #root {
@@ -90,11 +84,10 @@ body {
   min-height: 100vh;
   margin: 0;
   text-align: left;
+  background-color: var(--page-background);
 }
 
-/* =========================================
-   3. HEADINGS
-========================================= */
+/* HEADINGS */
 
 h1,
 h2,
@@ -124,9 +117,7 @@ p {
   margin: 0;
 }
 
-/* =========================================
-   4. LINKS
-========================================= */
+/* LINKS */
 
 a {
   color: var(--royal-purple);
@@ -138,9 +129,7 @@ a:hover {
   color: var(--deep-plum);
 }
 
-/* =========================================
-   5. BUTTONS
-========================================= */
+/* BUTTONS */
 
 button {
   font-family: inherit;
@@ -161,31 +150,22 @@ textarea:focus-visible {
   outline-offset: 3px;
 }
 
-/* =========================================
-   6. FORM ELEMENTS
-========================================= */
+/* FORM ELEMENTS */
 
 input,
 select,
 textarea {
   font-family: inherit;
   font-size: 14px;
+  accent-color: var(--royal-purple);
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #A59BAF;
+  color: #a59baf;
 }
 
-input,
-select,
-textarea {
-  accent-color: var(--royal-purple);
-}
-
-/* =========================================
-   7. IMAGES
-========================================= */
+/* IMAGES */
 
 img {
   max-width: 100%;
@@ -196,18 +176,14 @@ picture {
   display: block;
 }
 
-/* =========================================
-   8. SELECTION
-========================================= */
+/* SELECTION */
 
 ::selection {
   background: var(--lilac);
   color: var(--deep-plum);
 }
 
-/* =========================================
-   9. SCROLLBAR
-========================================= */
+/* SCROLLBAR */
 
 * {
   scrollbar-width: thin;
@@ -232,9 +208,7 @@ picture {
   background: var(--royal-purple);
 }
 
-/* =========================================
-   10. RESPONSIVE TYPOGRAPHY
-========================================= */
+/* RESPONSIVE */
 
 @media (max-width: 768px) {
   body {
@@ -253,6 +227,8 @@ picture {
     font-size: 19px;
   }
 }
+
+/* REDUCED MOTION */
 
 @media (prefers-reduced-motion: reduce) {
   *,
