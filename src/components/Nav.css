@@ -1,287 +1,12 @@
 
-/* =========================================
-   CITY COLLECTION
-   GLOBAL DESIGN SYSTEM — WARM CREAM & BROWN 🤎
-========================================= */
-
-/* =========================================
-   1. GLOBAL COLOUR VARIABLES
-========================================= */
-
-:root {
-  /* Brand colours */
-  --lavender-bg: #faf8f4;
-  --soft-lavender: #e9e1d5;
-  --lilac: #b49a7e;
-  --royal-purple: #9b795b;
-  --deep-plum: #302820;
-
-  /* Supporting colours */
-  --white: #FFFFFF;
-  --light-white: #fffefa;
-  --muted-text: #81776d;
-  --border-color: #e8dfd3;
-  --success: #63866C;
-  --danger: #B65F72;
-
-  /* Backgrounds */
-  --page-background: #faf8f4;
-  --card-background: #fffefa;
-  --section-background: #e9e1d5;
-
-  /* Typography */
-  --font-main: "Segoe UI", Arial, sans-serif;
-  --font-heading: "Segoe UI", Arial, sans-serif;
-
-  /* Shadows */
-  --shadow-small: 0 4px 15px rgba(48, 40, 32, 0.06);
-  --shadow-medium: 0 10px 30px rgba(48, 40, 32, 0.10);
-  --shadow-large: 0 18px 45px rgba(48, 40, 32, 0.14);
-
-  /* Borders */
-  --radius-small: 8px;
-  --radius-medium: 14px;
-  --radius-large: 22px;
-  --radius-round: 50px;
-
-  /* Transitions */
-  --transition: all 0.3s ease;
-
-  font-family: var(--font-main);
-  color: var(--deep-plum);
-  background: var(--page-background);
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* =========================================
-   2. RESET
-========================================= */
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 90px;
-}
-
-body {
-  min-width: 320px;
-  min-height: 100vh;
-  margin: 0;
-
-  font-family: var(--font-main);
-  font-size: 15px;
-  line-height: 1.6;
-
-  color: var(--deep-plum);
-  background: var(--page-background);
-}
-
-#root {
-  width: 100%;
-  min-height: 100vh;
-  margin: 0;
-  text-align: left;
-}
-
-/* =========================================
-   3. HEADINGS
-========================================= */
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-heading);
-  color: var(--deep-plum);
-  line-height: 1.25;
-  font-weight: 600;
-}
-
-h1 {
-  font-size: clamp(30px, 4vw, 46px);
-}
-
-h2 {
-  font-size: clamp(24px, 3vw, 34px);
-}
-
-h3 {
-  font-size: 21px;
-}
-
-p {
-  margin: 0;
-}
-
-/* =========================================
-   4. LINKS
-========================================= */
-
-a {
-  color: var(--royal-purple);
-  text-decoration: none;
-  transition: var(--transition);
-}
-
-a:hover {
-  color: var(--deep-plum);
-}
-
-/* =========================================
-   5. BUTTONS
-========================================= */
-
-button {
-  font-family: inherit;
-  cursor: pointer;
-}
-
-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid var(--royal-purple);
-  outline-offset: 3px;
-}
-
-/* =========================================
-   6. FORM ELEMENTS
-========================================= */
-
-input,
-select,
-textarea {
-  font-family: inherit;
-  font-size: 14px;
-}
-
-input::placeholder,
-textarea::placeholder {
-  color: #a3988b;
-}
-
-input,
-select,
-textarea {
-  accent-color: var(--royal-purple);
-}
-
-/* =========================================
-   7. IMAGES
-========================================= */
-
-img {
-  max-width: 100%;
-}
-
-img,
-picture {
-  display: block;
-}
-
-/* =========================================
-   8. SELECTION
-========================================= */
-
-::selection {
-  background: var(--lilac);
-  color: var(--deep-plum);
-}
-
-/* =========================================
-   9. SCROLLBAR
-========================================= */
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--lilac) var(--lavender-bg);
-}
-
-*::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-*::-webkit-scrollbar-track {
-  background: var(--lavender-bg);
-}
-
-*::-webkit-scrollbar-thumb {
-  background: var(--lilac);
-  border-radius: 20px;
-}
-
-*::-webkit-scrollbar-thumb:hover {
-  background: var(--royal-purple);
-}
-
-/* =========================================
-   10. RESPONSIVE TYPOGRAPHY
-========================================= */
-
-@media (max-width: 768px) {
-  body {
-    font-size: 14px;
-  }
-
-  h1 {
-    font-size: 30px;
-  }
-
-  h2 {
-    font-size: 25px;
-  }
-
-  h3 {
-    font-size: 19px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
-}
-
-/* =========================================
-   CITY COLLECTION
-   NAVBAR — WARM CREAM & BROWN 🤎
-========================================= */
-
-/* MAIN NAVBAR */
-
 .city-navbar {
   width: 100%;
-  background: #e9e1d5;
-  border-bottom: 1px solid #b49a7e;
+  background: #f8f5ef;
+  border-bottom: 1px solid #e9e1d5;
   position: sticky;
   top: 0;
   z-index: 1000;
-  transition: all 0.3s ease;
 }
-
-/* NAV CONTAINER */
 
 .city-nav-container {
   max-width: 1400px;
@@ -292,8 +17,6 @@ picture {
   justify-content: space-between;
 }
 
-/* BRAND LOGO */
-
 .city-brand {
   color: #302820;
   font-size: 23px;
@@ -301,11 +24,6 @@ picture {
   letter-spacing: 2px;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 0.3s ease;
-}
-
-.city-brand:hover {
-  color: #9b795b;
 }
 
 .city-brand span {
@@ -314,15 +32,11 @@ picture {
   letter-spacing: 3px;
 }
 
-/* NAVIGATION CONTENT */
-
 .city-nav-content {
   display: flex;
   align-items: center;
   gap: 45px;
 }
-
-/* NAVIGATION LINKS */
 
 .city-nav-links {
   display: flex;
@@ -338,12 +52,12 @@ picture {
   font-weight: 600;
   letter-spacing: 1px;
   text-transform: uppercase;
-  transition: all 0.3s ease;
+  transition: 0.3s;
 }
 
 .city-nav-links a:hover,
 .city-shop-button:hover {
-  color: #9b795b;
+  color: #a17d5d;
 }
 
 /* SHOP DROPDOWN */
@@ -365,15 +79,13 @@ picture {
   font-size: 15px;
 }
 
-/* DROPDOWN MENU */
-
 .city-shop-menu {
   position: absolute;
   top: 100%;
   left: -15px;
   width: 230px;
-  background: #fffefa;
-  border: 1px solid #e8dfd3;
+  background: #fffdf9;
+  border: 1px solid #e9e1d5;
   box-shadow: 0 10px 25px rgba(48, 40, 32, 0.12);
   padding: 10px 0;
   display: none;
@@ -394,12 +106,12 @@ picture {
   text-transform: uppercase;
   color: #51463b;
   text-decoration: none;
-  transition: all 0.3s ease;
+  transition: 0.3s;
 }
 
 .city-shop-menu a:hover {
-  background: #faf8f4;
-  color: #9b795b;
+  background: #f3eee5;
+  color: #a17d5d;
   padding-left: 23px;
 }
 
@@ -416,21 +128,14 @@ picture {
   color: #302820;
   font-size: 23px;
   position: relative;
-  transition: color 0.3s ease;
 }
-
-.city-nav-actions a:hover {
-  color: #9b795b;
-}
-
-/* CART BADGE */
 
 .city-cart span {
   position: absolute;
   top: -7px;
   right: -10px;
-  background: #9b795b;
-  color: #FFFFFF;
+  background: #8d7155;
+  color: white;
   width: 17px;
   height: 17px;
   border-radius: 50%;
@@ -440,7 +145,7 @@ picture {
   align-items: center;
 }
 
-/* MOBILE MENU BUTTON */
+/* MOBILE MENU */
 
 .city-menu-toggle {
   display: none;
@@ -455,15 +160,10 @@ picture {
   height: 2px;
   margin: 6px;
   background: #302820;
-  transition: all 0.3s ease;
+  transition: 0.3s;
 }
 
-/* =========================================
-   TABLET RESPONSIVE
-========================================= */
-
 @media (max-width: 991px) {
-
   .city-nav-container {
     padding: 17px 5%;
     flex-wrap: wrap;
@@ -502,7 +202,7 @@ picture {
     width: 100%;
     box-shadow: none;
     border: none;
-    border-left: 2px solid #b49a7e;
+    border-left: 2px solid #d5c4ad;
     margin-top: 10px;
     margin-left: 5px;
     background: transparent;
@@ -514,7 +214,7 @@ picture {
 
   .city-shop-menu a:hover {
     padding-left: 20px;
-    background: #e9e1d5;
+    background: #f3eee5;
   }
 
   .city-nav-actions {
@@ -522,25 +222,12 @@ picture {
   }
 }
 
-/* =========================================
-   MOBILE RESPONSIVE
-========================================= */
-
 @media (max-width: 480px) {
-
   .city-brand {
     font-size: 19px;
   }
 
   .city-brand span {
     font-size: 12px;
-  }
-
-  .city-nav-actions {
-    gap: 17px;
-  }
-
-  .city-nav-actions a {
-    font-size: 21px;
   }
 }

@@ -5,7 +5,7 @@
 
 .seller-login-page {
   min-height: 100vh;
-  background: #faf8f4;
+  background: #f4f0e9;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -26,7 +26,7 @@
   font-size: 25px;
   font-weight: 800;
   letter-spacing: 3px;
-  color: #302820;
+  color: #222;
   text-decoration: none;
 }
 
@@ -36,7 +36,7 @@
 
 .seller-welcome {
   text-align: center;
-  color: #9b795b;
+  color: #a0805d;
   letter-spacing: 3px;
   font-size: 11px;
   margin-top: 35px;
@@ -50,7 +50,7 @@
 
 .seller-description {
   text-align: center;
-  color: #81776d;
+  color: #777;
   font-size: 14px;
   margin-bottom: 30px;
 }
@@ -69,19 +69,19 @@
 .seller-login-card .seller-form-group input {
   width: 100%;
   padding: 14px;
-  border: 1px solid #e8dfd3;
+  border: 1px solid #ddd;
   outline: none;
   font-size: 14px;
 }
 
 .seller-login-card .seller-form-group input:focus {
-  border-color: #9b795b;
+  border-color: #a0805d;
 }
 
 .seller-login-btn {
   width: 100%;
   padding: 15px;
-  background: #302820;
+  background: #222;
   color: white;
   border: none;
   cursor: pointer;
@@ -90,7 +90,7 @@
 }
 
 .seller-login-btn:hover {
-  background: #9b795b;
+  background: #a0805d;
 }
 
 .seller-back-home {
@@ -100,17 +100,17 @@
 }
 
 .seller-back-home a {
-  color: #81776d;
+  color: #666;
   text-decoration: none;
 }
 
 .seller-back-home a:hover {
-  color: #9b795b;
+  color: #a0805d;
 }
 
 .seller-error {
-  background: #f7e8e5;
-  color: #b65f72;
+  background: #ffe8e8;
+  color: #a00000;
   padding: 12px;
   margin-bottom: 18px;
   font-size: 13px;
