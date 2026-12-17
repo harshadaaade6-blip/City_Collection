@@ -2,10 +2,9 @@
 /* WOMEN PAGE */
 
 .women-page {
-  width: 100%;
-  min-height: 100vh;
   background: #faf8f4;
   color: #302820;
+  min-height: 100vh;
 }
 
 /* HERO SECTION */
@@ -66,13 +65,8 @@
 /* COLLECTION */
 
 .women-collection {
-  width: 100%;
   max-width: 1400px;
-  margin: 0 auto;
   padding: 85px 5%;
-  background: #faf8f4;
-  color: #302820;
-  box-sizing: border-box;
 }
 
 .women-heading {
@@ -95,7 +89,6 @@
   font-size: 42px;
   font-weight: 400;
   margin: 10px 0;
-  color: #302820;
 }
 
 .women-description {
@@ -105,10 +98,9 @@
 
 .women-cart-counter {
   color: #6f5945;
-  border: 1px solid #e8dfd3;
+  border: 1px solid #d9cabb;
   padding: 12px 18px;
   font-size: 13px;
-  background: #fffefa;
 }
 
 /* FILTERS */
@@ -123,8 +115,8 @@
 
 .women-filter-btn {
   padding: 11px 22px;
-  border: 1px solid #e8dfd3;
-  background: #fffefa;
+  border: 1px solid #d9cabb;
+  background: transparent;
   color: #51463b;
   font-size: 12px;
   cursor: pointer;
@@ -142,7 +134,7 @@
 
 .women-product-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(4, 1fr);
   gap: 25px;
 }
 
@@ -186,7 +178,7 @@
   position: absolute;
   top: 14px;
   left: 14px;
-  background: #fffefa;
+  background: #f8f5ef;
   color: #51463b;
   padding: 8px 12px;
   font-size: 9px;
@@ -221,7 +213,6 @@
 
 .women-product-info {
   padding: 18px;
-  background: #fffefa;
 }
 
 .women-product-category {
@@ -264,7 +255,6 @@
 
 .women-promo {
   background: #eae2d6;
-  color: #302820;
   text-align: center;
   padding: 80px 20px;
 }
@@ -296,6 +286,65 @@
 .women-promo a:hover {
   background: #a17d5d;
 }
+
+/* RESPONSIVE */
+
+@media (max-width: 992px) {
+  .women-product-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .women-product-image {
+    height: 300px;
+  }
+}
+
+@media (max-width: 600px) {
+  .women-hero {
+    min-height: 420px;
+    padding: 50px 7%;
+  }
+
+  .women-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .women-heading h2 {
+    font-size: 34px;
+  }
+
+  .women-product-grid {
+    gap: 13px;
+  }
+
+  .women-product-image {
+    height: 220px;
+  }
+
+  .women-product-info {
+    padding: 12px;
+  }
+
+  .women-product-info h3 {
+    font-size: 14px;
+  }
+
+  .women-add-btn {
+    position: static;
+    transform: none;
+    padding: 12px 5px;
+    font-size: 9px;
+  }
+}
+
+@media (hover: none) {
+  .women-add-btn {
+    transform: none;
+  }
+}
+
+/* Added wishlist feature styling retained from the latest project */
 
 /* WISHLIST */
 

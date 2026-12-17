@@ -12,5 +12,12 @@
     "email": "test@gmail.com",
     "phone": "2222222222",
     "password": "$2b$12$ujURPHKpsZ9OxU.hA2QV/e9kYaIJPLF/tBNHVDl3l0tFPxk4JtlDG"
+  },
+  {
+    "id": "d3f06b4f-89b3-4c8d-925f-2b3092a87802",
+    "name": "Harshada Aade",
+    "email": "testtt@gmail.com",
+    "phone": "9876543210",
+    "password": "$2b$12$cBH8m8YNAO5DVS0Cmdh.De04lZN3T.viSsvv25PzUjkbBNX76YyJe"
   }
 ]
