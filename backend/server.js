@@ -1,4 +1,3 @@
-
 const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
@@ -20,13 +19,20 @@ app.use("/api/products", require("./routes/products"));
 
 const customerAuthRoutes = require("./routes/customerAuth");
 const wishlistRoutes = require("./routes/wishlist");
+const paymentRoutes = require("./routes/payment");
 
 app.use("/api/customer-auth", customerAuthRoutes);
 app.use("/api/wishlist", wishlistRoutes);
+app.use("/api/payment", paymentRoutes);
 
 // Home route
 app.get("/", (req, res) => {
   res.send("City Collection API is running!");
+});
+
+// JSON fallback for unknown API routes
+app.use("/api", (req, res) => {
+  res.status(404).json({ message: "API route not found" });
 });
 
 // Start server
