@@ -1,29 +1,9 @@
-
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import "./Cart.css";
 
 const API_URL = "http://localhost:5000";
-
-// Load Razorpay Checkout
-const loadRazorpayScript = () => {
-  return new Promise((resolve) => {
-    if (window.Razorpay) {
-      resolve(true);
-      return;
-    }
-
-    const script = document.createElement("script");
-
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-
-    script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
-
-    document.body.appendChild(script);
-  });
-};
 
 const Cart = () => {
   const {
@@ -35,27 +15,27 @@ const Cart = () => {
     cartTotal,
   } = useCart();
 
+  const [paymentMethod, setPaymentMethod] = useState("DEMO_UPI");
   const [paymentLoading, setPaymentLoading] = useState(false);
+  const [orderSuccess, setOrderSuccess] = useState(null);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  // Start Razorpay Payment
+  const formatPrice = (price) =>
+    Number(price || 0).toLocaleString("en-IN");
+
   const handleCheckout = async () => {
-    if (cartItems.length === 0) {
-      alert("Your cart is empty!");
-      return;
-    }
-
-    if (paymentLoading) return;
+    if (!cartItems.length || paymentLoading) return;
 
     setPaymentLoading(true);
+    setErrorMessage("");
 
     try {
-      // Check Product IDs
       const items = cartItems.map((item) => {
         const productId = item.id || item._id;
 
         if (!productId) {
           throw new Error(
-            `Product ID missing for ${item.name}`
+            `Product ID is missing for ${item.name}.`
           );
         }
 
@@ -65,16 +45,7 @@ const Cart = () => {
         };
       });
 
-      // Load Razorpay Checkout
-      const scriptLoaded = await loadRazorpayScript();
-
-      if (!scriptLoaded) {
-        throw new Error(
-          "Unable to load Razorpay Checkout."
-        );
-      }
-
-      // Create Order on Backend
+      // Create order
       const orderResponse = await fetch(
         `${API_URL}/api/payment/create-order`,
         {
@@ -88,157 +59,116 @@ const Cart = () => {
 
       const orderData = await orderResponse.json();
 
-      if (!orderResponse.ok) {
+      if (!orderResponse.ok || !orderData.success) {
         throw new Error(
-          orderData.message ||
-          "Unable to create payment order"
+          orderData.message || "Unable to create order."
         );
       }
 
-      // Razorpay Configuration
-      const options = {
-        key: orderData.keyId,
-        amount: orderData.amount,
-        currency: orderData.currency,
-
-        name: "City Collection",
-        description: "Fashion Shopping Payment",
-
-        order_id: orderData.orderId,
-
-        theme: {
-          color: "#302820",
-        },
-
-        // Payment Success Handler
-        handler: async function (response) {
-          try {
-            // Verify Payment on Backend
-            const verifyResponse = await fetch(
-              `${API_URL}/api/payment/verify`,
-              {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                  razorpay_order_id:
-                    response.razorpay_order_id,
-
-                  razorpay_payment_id:
-                    response.razorpay_payment_id,
-
-                  razorpay_signature:
-                    response.razorpay_signature,
-                }),
-              }
-            );
-
-            const verifyData = await verifyResponse.json();
-
-            if (
-              !verifyResponse.ok ||
-              !verifyData.success
-            ) {
-              throw new Error(
-                verifyData.message ||
-                "Payment verification failed"
-              );
-            }
-
-            // Clear Cart After Successful Verification
-            clearCart();
-
-            setPaymentLoading(false);
-
-            alert(
-              "Payment successful! Thank you for shopping with City Collection."
-            );
-
-          } catch (error) {
-            console.error(
-              "Verification error:",
-              error
-            );
-
-            setPaymentLoading(false);
-
-            alert(
-              "Payment was submitted, but verification could not be completed. Please contact support and do not pay again until the payment status is checked."
-            );
-          }
-        },
-
-        // Payment Popup Closed
-        modal: {
-          ondismiss: function () {
-            setPaymentLoading(false);
+      // Confirm demo payment or COD
+      const verifyResponse = await fetch(
+        `${API_URL}/api/payment/verify`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
           },
-        },
-      };
-
-      // Initialize Razorpay
-      const razorpay = new window.Razorpay(options);
-
-      // Payment Failed Handler
-      razorpay.on(
-        "payment.failed",
-        function (response) {
-          console.error(
-            "Payment failed:",
-            response.error
-          );
-
-          alert(
-            response.error.description ||
-            "Payment failed. Please try again."
-          );
-
-          setPaymentLoading(false);
+          body: JSON.stringify({
+            orderId: orderData.orderId,
+            paymentMethod,
+          }),
         }
       );
 
-      // Open Razorpay Payment Window
-      razorpay.open();
+      const verifyData = await verifyResponse.json();
 
+      if (!verifyResponse.ok || !verifyData.success) {
+        throw new Error(
+          verifyData.message || "Unable to confirm order."
+        );
+      }
+
+      setOrderSuccess({
+        orderId: verifyData.orderId,
+        paymentMethod,
+        amount: orderData.amount,
+        message: verifyData.message,
+      });
+
+      clearCart();
     } catch (error) {
-      console.error(
-        "Checkout error:",
-        error
+      console.error("Checkout error:", error);
+      setErrorMessage(
+        error.message || "Something went wrong during checkout."
       );
-
-      alert(
-        error.message ||
-        "Unable to start checkout."
-      );
-
+    } finally {
       setPaymentLoading(false);
     }
   };
 
-  // Empty Cart
+  // ORDER SUCCESS
+  if (orderSuccess) {
+    return (
+      <div className="cart-page">
+        <div className="cart-success">
+          <div className="cart-success-icon">✓</div>
+
+          <p className="cart-subtitle">CITY COLLECTION</p>
+
+          <h1>Thank you for your order!</h1>
+
+          <p>{orderSuccess.message}</p>
+
+          <div className="cart-order-details">
+            <div>
+              <span>Order ID</span>
+              <strong>{orderSuccess.orderId}</strong>
+            </div>
+
+            <div>
+              <span>Order Total</span>
+              <strong>₹{formatPrice(orderSuccess.amount)}</strong>
+            </div>
+
+            <div>
+              <span>Payment Method</span>
+              <strong>
+                {orderSuccess.paymentMethod === "COD"
+                  ? "Cash on Delivery"
+                  : orderSuccess.paymentMethod === "DEMO_UPI"
+                  ? "Demo UPI"
+                  : "Demo Card"}
+              </strong>
+            </div>
+          </div>
+
+          {orderSuccess.paymentMethod !== "COD" && (
+            <p className="cart-demo-notice">
+              This was a simulated payment for project demonstration.
+              No real money was transferred.
+            </p>
+          )}
+
+          <Link to="/user/dashboard" className="cart-shop-btn">
+            CONTINUE SHOPPING
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  // EMPTY CART
   if (cartItems.length === 0) {
     return (
       <div className="cart-page">
         <div className="cart-empty">
-
-          <div className="cart-empty-icon">
-            🛍️
-          </div>
-
+          <div className="cart-empty-icon">🛍️</div>
           <h2>Your Cart is Empty</h2>
+          <p>Looks like you haven't added anything yet.</p>
 
-          <p>
-            Looks like you haven't added anything yet.
-          </p>
-
-          <Link
-            to="/men"
-            className="cart-shop-btn"
-          >
+          <Link to="/men" className="cart-shop-btn">
             START SHOPPING
           </Link>
-
         </div>
       </div>
     );
@@ -248,19 +178,11 @@ const Cart = () => {
     <div className="cart-page">
       <div className="cart-container">
 
-        {/* Cart Header */}
         <div className="cart-header">
-
           <div>
-            <p className="cart-subtitle">
-              YOUR SHOPPING BAG
-            </p>
-
+            <p className="cart-subtitle">YOUR SHOPPING BAG</p>
             <h1>Shopping Cart</h1>
-
-            <p>
-              {cartCount} item(s) in your cart
-            </p>
+            <p>{cartCount} item(s) in your cart</p>
           </div>
 
           <button
@@ -270,47 +192,33 @@ const Cart = () => {
           >
             Clear Cart
           </button>
-
         </div>
 
-        {/* Cart Layout */}
         <div className="cart-layout">
 
-          {/* Cart Items */}
           <div className="cart-items">
-
             {cartItems.map((item) => (
-              <div
-                className="cart-item"
-                key={item.cartKey}
-              >
-
+              <div className="cart-item" key={item.cartKey}>
                 <img
                   className="cart-item-image"
-                  src={item.image || item.imageUrl || ""}
+                  src={
+                    item.image?.startsWith("/uploads")
+                      ? `${API_URL}${item.image}`
+                      : item.image || item.imageUrl || ""
+                  }
                   alt={item.name}
                 />
 
                 <div className="cart-item-details">
-
                   <h3>{item.name}</h3>
 
                   <p>
-                    {item.category ||
-                      item.subcategory ||
-                      "Fashion"}
+                    {item.category || item.subcategory || "Fashion"}
                   </p>
 
-                  <h4>
-                    ₹
-                    {Number(item.price).toLocaleString(
-                      "en-IN"
-                    )}
-                  </h4>
+                  <h4>₹{formatPrice(item.price)}</h4>
 
-                  {/* Quantity Controls */}
                   <div className="cart-quantity">
-
                     <button
                       onClick={() =>
                         updateQuantity(
@@ -319,16 +227,13 @@ const Cart = () => {
                         )
                       }
                       disabled={
-                        item.quantity <= 1 ||
-                        paymentLoading
+                        item.quantity <= 1 || paymentLoading
                       }
                     >
                       −
                     </button>
 
-                    <span>
-                      {item.quantity}
-                    </span>
+                    <span>{item.quantity}</span>
 
                     <button
                       onClick={() =>
@@ -341,41 +246,30 @@ const Cart = () => {
                     >
                       +
                     </button>
-
                   </div>
                 </div>
 
-                {/* Item Actions */}
                 <div className="cart-item-actions">
-
                   <strong>
                     ₹
-                    {(
-                      Number(item.price) *
-                      item.quantity
-                    ).toLocaleString("en-IN")}
+                    {formatPrice(
+                      Number(item.price) * item.quantity
+                    )}
                   </strong>
 
                   <button
                     className="cart-remove-btn"
-                    onClick={() =>
-                      removeFromCart(item.cartKey)
-                    }
+                    onClick={() => removeFromCart(item.cartKey)}
                     disabled={paymentLoading}
                   >
                     Remove
                   </button>
-
                 </div>
-
               </div>
             ))}
-
           </div>
 
-          {/* Order Summary */}
           <div className="cart-summary">
-
             <h2>Order Summary</h2>
 
             <div className="cart-summary-row">
@@ -385,11 +279,7 @@ const Cart = () => {
 
             <div className="cart-summary-row">
               <span>Subtotal</span>
-
-              <span>
-                ₹
-                {cartTotal.toLocaleString("en-IN")}
-              </span>
+              <span>₹{formatPrice(cartTotal)}</span>
             </div>
 
             <div className="cart-summary-row">
@@ -400,36 +290,82 @@ const Cart = () => {
             <hr />
 
             <div className="cart-total-row">
-
               <span>Total</span>
-
-              <strong>
-                ₹
-                {cartTotal.toLocaleString("en-IN")}
-              </strong>
-
+              <strong>₹{formatPrice(cartTotal)}</strong>
             </div>
 
-            {/* Checkout Button */}
+            <div className="cart-payment">
+              <h3>Choose Payment Method</h3>
+
+              <label className="payment-option">
+                <input
+                  type="radio"
+                  name="payment"
+                  value="DEMO_UPI"
+                  checked={paymentMethod === "DEMO_UPI"}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                  disabled={paymentLoading}
+                />
+                <span>
+                  <strong>UPI</strong>
+                  <small>Demo payment only</small>
+                </span>
+              </label>
+
+              <label className="payment-option">
+                <input
+                  type="radio"
+                  name="payment"
+                  value="DEMO_CARD"
+                  checked={paymentMethod === "DEMO_CARD"}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                  disabled={paymentLoading}
+                />
+                <span>
+                  <strong>Credit / Debit Card</strong>
+                  <small>Demo payment only</small>
+                </span>
+              </label>
+
+              <label className="payment-option">
+                <input
+                  type="radio"
+                  name="payment"
+                  value="COD"
+                  checked={paymentMethod === "COD"}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                  disabled={paymentLoading}
+                />
+                <span>
+                  <strong>Cash on Delivery</strong>
+                  <small>Pay when your order is delivered</small>
+                </span>
+              </label>
+
+              <p className="cart-demo-notice">
+                UPI and card options simulate payment for your project.
+                Do not enter real payment details.
+              </p>
+            </div>
+
+            {errorMessage && (
+              <p className="cart-error">{errorMessage}</p>
+            )}
+
             <button
               className="cart-checkout-btn"
               onClick={handleCheckout}
               disabled={paymentLoading}
             >
               {paymentLoading
-                ? "PLEASE WAIT..."
-                : "PROCEED TO CHECKOUT"}
+                ? "PROCESSING..."
+                : "PLACE ORDER"}
             </button>
 
-            <Link
-              to="/men"
-              className="cart-continue-btn"
-            >
+            <Link to="/men" className="cart-continue-btn">
               Continue Shopping
             </Link>
-
           </div>
-
         </div>
       </div>
     </div>

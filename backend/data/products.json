@@ -1,5 +1,61 @@
 [
   {
+    "id": "8760f8a6-dfc8-4702-962c-010eb0eca112",
+    "sellerId": "seller-1",
+    "sellerName": "Harshada Aade",
+    "name": "T-shirt",
+    "description": "",
+    "price": 568,
+    "category": "Men",
+    "stock": 7,
+    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLGGnD5gOrdmGfHbPUd93IG27hh-8gZTeF9Y_cdxxaL6p-rS8bXYd5JJB2&s=10",
+    "tag": "BESTSELLER",
+    "subcategory": "T-Shirts",
+    "createdAt": "2026-12-22T08:41:10.867Z"
+  },
+  {
+    "id": "1ffdeaf9-0c7b-46ef-9cca-52c7ee5c0e15",
+    "sellerId": "seller-1",
+    "sellerName": "Harshada Aade",
+    "name": "Cashmere Crew Neck Sweater",
+    "description": "",
+    "price": 1057,
+    "category": "Women",
+    "stock": 26,
+    "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/465734/item/ingoods_11_465734_3x4.jpg?width=600",
+    "tag": "BESTSELLER",
+    "subcategory": "Tops",
+    "createdAt": "2026-12-22T08:31:21.690Z"
+  },
+  {
+    "id": "f623e367-7ef3-4fb5-894b-f9f51bdbd660",
+    "sellerId": "seller-1",
+    "sellerName": "Harshada Aade",
+    "name": "Women Cable Knit Cardigan",
+    "description": "",
+    "price": 10000,
+    "category": "Women",
+    "stock": 35,
+    "image": "https://assets.myntassets.com/w_412,q_50,,dpr_3,fl_progressive,f_webp/assets/images/2025/OCTOBER/24/pxmh7RSK_b360e56a508b485f82b1541aecbb15fa.jpg",
+    "tag": "TRENDING",
+    "subcategory": "Tops",
+    "createdAt": "2026-12-22T08:27:04.595Z"
+  },
+  {
+    "id": "78757cd2-4142-4ad2-a393-04ddee6871c7",
+    "sellerId": "seller-1",
+    "sellerName": "Harshada Aade",
+    "name": "Mastro Striped Statement Sweater",
+    "description": "  Beige Mastro Striped Statement Sweater",
+    "price": 12000,
+    "category": "Women",
+    "stock": 32,
+    "image": "https://www.missmosa.in/cdn/shop/files/Mastro_Striped_Statement_Sweater_1.jpg?format=webp&v=1782306939&width=450",
+    "tag": "NEW",
+    "subcategory": "Tops",
+    "createdAt": "2026-12-22T08:24:55.258Z"
+  },
+  {
     "id": "882fd2ca-179c-4620-b81c-7b9ec4d041b2",
     "sellerId": "43f9d3ad-e459-4ac9-9c5a-250d693fe8df",
     "sellerName": "Harshada Aade",
@@ -96,7 +152,8 @@
     "image": "https://nobero.com/cdn/shop/files/WhatsApp_Image_2024-08-13_at_6.50.45_PM.jpg?v=1768974515",
     "tag": "NEW",
     "subcategory": "T-Shirts",
-    "createdAt": "2026-12-10T15:18:26.517Z"
+    "createdAt": "2026-12-10T15:18:26.517Z",
+    "updatedAt": "2026-12-22T08:19:13.999Z"
   },
   {
     "id": "059d3ac7-b700-42bd-9826-4d1e4c4e1254",

@@ -1,71 +1,55 @@
-
 const express = require("express");
-const Razorpay = require("razorpay");
-const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 
 const router = express.Router();
 
-// =====================================
-// RAZORPAY CONFIGURATION
-// =====================================
-if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
-  console.error("Razorpay API credentials are missing from .env");
-}
-
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
-
-// =====================================
-// FILE PATHS
-// =====================================
 const productsFile = path.join(__dirname, "../data/products.json");
 const ordersFile = path.join(__dirname, "../data/orders.json");
 
-// =====================================
-// JSON FILE HELPERS
-// =====================================
 function readJSON(file, fallback = []) {
-  if (!fs.existsSync(file)) {
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify(fallback, null, 2));
+  try {
+    if (!fs.existsSync(file)) {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(fallback, null, 2));
+    }
+
+    const data = JSON.parse(fs.readFileSync(file, "utf8"));
+    return Array.isArray(data) ? data : fallback;
+  } catch (error) {
+    console.error("File read error:", error);
+    throw new Error("Unable to read order data.");
   }
-
-  const data = JSON.parse(fs.readFileSync(file, "utf8"));
-
-  return Array.isArray(data) ? data : fallback;
 }
 
 function saveOrders(orders) {
   fs.writeFileSync(ordersFile, JSON.stringify(orders, null, 2));
 }
 
-// =====================================
-// CREATE RAZORPAY ORDER
-// POST /api/payment/create-order
-// =====================================
-router.post("/create-order", async (req, res) => {
+// CREATE DEMO ORDER
+router.post("/create-order", (req, res) => {
   try {
     const { items } = req.body;
 
     if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({
-        message: "Your cart is empty",
+        success: false,
+        message: "Your cart is empty.",
       });
     }
 
     if (items.length > 50) {
       return res.status(400).json({
-        message: "Too many items in cart",
+        success: false,
+        message: "Too many items in your cart.",
       });
     }
 
-    const products = readJSON(productsFile);
+    const staticProducts = require("../data/staticProducts");
+    const backendProducts = readJSON(productsFile);
+    const products = [...backendProducts, ...staticProducts];
     const orderItems = [];
-
     let totalAmount = 0;
 
     for (const item of items) {
@@ -79,22 +63,21 @@ router.post("/create-order", async (req, res) => {
         quantity > 100
       ) {
         return res.status(400).json({
-          message: "Invalid product or quantity",
+          success: false,
+          message: "Invalid product or quantity.",
         });
       }
 
-      // Match either id or _id
-      const product = products.find((p) => {
-        return (
-          String(p.id ?? "") === productId ||
-          String(p._id ?? "") === productId
-        );
-      });
+      const product = products.find(
+        (p) =>
+          String(p.id || "") === productId || String(p._id || "") === productId,
+      );
 
       if (!product) {
-        console.error("Product not found:", productId);
+        console.error("MISSING PRODUCT ID:", productId);
 
         return res.status(404).json({
+          success: false,
           message: `Product not found. ID: ${productId}`,
         });
       }
@@ -104,7 +87,8 @@ router.post("/create-order", async (req, res) => {
 
       if (!Number.isFinite(price) || price <= 0) {
         return res.status(400).json({
-          message: `Invalid price for ${product.name}`,
+          success: false,
+          message: `Invalid price for ${product.name}.`,
         });
       }
 
@@ -112,199 +96,133 @@ router.post("/create-order", async (req, res) => {
         product.stock !== undefined &&
         product.stock !== null &&
         product.stock !== "" &&
-        Number.isFinite(stock) &&
-        quantity > stock
+        (!Number.isFinite(stock) || quantity > stock)
       ) {
         return res.status(400).json({
-          message: `Insufficient stock for ${product.name}`,
+          success: false,
+          message: `Insufficient stock for ${product.name}.`,
         });
       }
 
-      const unitPricePaise = Math.round(price * 100);
-      const lineTotal = unitPricePaise * quantity;
-
-      if (
-        !Number.isSafeInteger(unitPricePaise) ||
-        unitPricePaise <= 0 ||
-        !Number.isSafeInteger(lineTotal)
-      ) {
-        return res.status(400).json({
-          message: "Invalid product price or order amount",
-        });
-      }
+      const lineTotal = price * quantity;
 
       totalAmount += lineTotal;
 
-      if (!Number.isSafeInteger(totalAmount)) {
-        return res.status(400).json({
-          message: "Order amount is too large",
-        });
-      }
-
       orderItems.push({
-        productId: String(product.id ?? product._id),
+        productId,
         name: product.name,
         quantity,
-        unitPricePaise,
-        lineTotalPaise: lineTotal,
+        price,
+        lineTotal,
         sellerId: product.sellerId || null,
       });
     }
 
-    if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
-      return res.status(500).json({
-        message: "Razorpay credentials are not configured",
-      });
-    }
+    const orderId =
+      "CITY-" +
+      Date.now() +
+      "-" +
+      crypto.randomBytes(3).toString("hex").toUpperCase();
 
-    // Create Razorpay order
-    const razorpayOrder = await razorpay.orders.create({
-      amount: totalAmount,
-      currency: "INR",
-      receipt: `CC_${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}`,
-    });
-
-    // Save order locally
-    const orders = readJSON(ordersFile);
-
-    orders.push({
-      orderId: razorpayOrder.id,
+    const order = {
+      orderId,
       items: orderItems,
       amount: totalAmount,
       currency: "INR",
-      status: "created",
+      paymentMethod: null,
+      status: "awaiting-confirmation",
+      demo: true,
       createdAt: new Date().toISOString(),
-    });
+    };
 
+    const orders = readJSON(ordersFile);
+    orders.push(order);
     saveOrders(orders);
 
     return res.status(201).json({
-      message: "Payment order created successfully",
-      keyId: process.env.RAZORPAY_KEY_ID,
-      orderId: razorpayOrder.id,
+      success: true,
+      message: "Demo order created.",
+      orderId,
       amount: totalAmount,
       currency: "INR",
+      demo: true,
     });
   } catch (error) {
-    console.error("Create payment order error:", error);
+    console.error("Create order error:", error);
 
     return res.status(500).json({
-      message:
-        process.env.NODE_ENV === "production"
-          ? "Unable to create payment order"
-          : error.message || "Unknown payment error",
+      success: false,
+      message: error.message || "Unable to create order.",
     });
   }
 });
 
-// =====================================
-// VERIFY RAZORPAY PAYMENT
-// POST /api/payment/verify
-// =====================================
+// CONFIRM DEMO PAYMENT OR COD
 router.post("/verify", (req, res) => {
   try {
-    const {
-      razorpay_order_id,
-      razorpay_payment_id,
-      razorpay_signature,
-    } = req.body;
+    const { orderId, paymentMethod } = req.body;
+
+    const allowedMethods = ["DEMO_UPI", "DEMO_CARD", "COD"];
 
     if (
-      typeof razorpay_order_id !== "string" ||
-      typeof razorpay_payment_id !== "string" ||
-      typeof razorpay_signature !== "string"
+      typeof orderId !== "string" ||
+      !allowedMethods.includes(paymentMethod)
     ) {
       return res.status(400).json({
         success: false,
-        message: "Missing payment verification details",
+        message: "Invalid order or payment method.",
       });
     }
 
-    if (!process.env.RAZORPAY_KEY_SECRET) {
-      return res.status(500).json({
-        success: false,
-        message: "Payment verification is not configured",
-      });
-    }
-
-    // Generate expected signature
-    const expectedSignature = crypto
-      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
-      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
-      .digest("hex");
-
-    const receivedBuffer = Buffer.from(razorpay_signature, "hex");
-    const expectedBuffer = Buffer.from(expectedSignature, "hex");
-
-    if (
-      receivedBuffer.length !== expectedBuffer.length ||
-      !crypto.timingSafeEqual(receivedBuffer, expectedBuffer)
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid payment signature",
-      });
-    }
-
-    // Find saved order
     const orders = readJSON(ordersFile);
 
-    const orderIndex = orders.findIndex(
-      (order) => order.orderId === razorpay_order_id
-    );
+    const orderIndex = orders.findIndex((order) => order.orderId === orderId);
 
     if (orderIndex === -1) {
       return res.status(404).json({
         success: false,
-        message: "Order not found",
+        message: "Order not found.",
       });
     }
 
     const order = orders[orderIndex];
 
-    if (order.status === "paid") {
-      if (order.paymentId === razorpay_payment_id) {
-        return res.json({
-          success: true,
-          message: "Payment already verified",
-          orderId: order.orderId,
-        });
-      }
-
+    if (order.status !== "awaiting-confirmation") {
       return res.status(409).json({
         success: false,
-        message: "Order has already been paid",
+        message: "This order has already been processed.",
       });
     }
 
-    if (order.status !== "created") {
-      return res.status(409).json({
-        success: false,
-        message: "Order cannot be verified",
-      });
-    }
+    order.paymentMethod = paymentMethod;
+    order.status =
+      paymentMethod === "COD" ? "confirmed-cod" : "demo-payment-success";
 
-    // Mark order as paid
-    order.status = "paid";
-    order.paymentId = razorpay_payment_id;
-    order.paidAt = new Date().toISOString();
+    order.confirmedAt = new Date().toISOString();
+
+    if (paymentMethod !== "COD") {
+      order.demoPaymentId = "DEMO-" + crypto.randomBytes(5).toString("hex");
+    }
 
     saveOrders(orders);
 
     return res.json({
       success: true,
-      message: "Payment verified successfully",
+      demo: true,
       orderId: order.orderId,
+      paymentMethod,
+      status: order.status,
+      message:
+        paymentMethod === "COD"
+          ? "Cash on Delivery order confirmed."
+          : "Demo payment successful. No real money was transferred.",
     });
   } catch (error) {
-    console.error("Payment verification error:", error);
+    console.error("Order confirmation error:", error);
 
     return res.status(500).json({
       success: false,
-      message:
-        process.env.NODE_ENV === "production"
-          ? "Payment verification failed"
-          : error.message || "Unknown payment error",
+      message: "Unable to confirm your order.",
     });
   }
 });

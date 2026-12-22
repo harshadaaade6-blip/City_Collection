@@ -7,6 +7,8 @@ import React, {
   useState,
 } from "react";
 
+import { trackCartAdd } from "../utils/recommendationActivity";
+
 const CartContext = createContext();
 
 const getProductKey = (product) =>
@@ -26,7 +28,10 @@ export const CartProvider = ({ children }) => {
   const notificationTimer = useRef(null);
 
   useEffect(() => {
-    localStorage.setItem("city-collection-cart", JSON.stringify(cartItems));
+    localStorage.setItem(
+      "city-collection-cart",
+      JSON.stringify(cartItems)
+    );
   }, [cartItems]);
 
   useEffect(() => {
@@ -36,8 +41,12 @@ export const CartProvider = ({ children }) => {
   const addToCart = (product) => {
     const key = getProductKey(product);
 
+    trackCartAdd(product);
+
     setCartItems((items) => {
-      const exists = items.find((item) => item.cartKey === key);
+      const exists = items.find(
+        (item) => item.cartKey === key
+      );
 
       if (exists) {
         return items.map((item) =>
@@ -47,7 +56,10 @@ export const CartProvider = ({ children }) => {
         );
       }
 
-      return [...items, { ...product, cartKey: key, quantity: 1 }];
+      return [
+        ...items,
+        { ...product, cartKey: key, quantity: 1 },
+      ];
     });
 
     setNotification(`${product.name} added to cart!`);
@@ -64,7 +76,9 @@ export const CartProvider = ({ children }) => {
 
     setCartItems((items) =>
       items.map((item) =>
-        item.cartKey === key ? { ...item, quantity } : item
+        item.cartKey === key
+          ? { ...item, quantity }
+          : item
       )
     );
   };
@@ -83,7 +97,8 @@ export const CartProvider = ({ children }) => {
   );
 
   const cartTotal = cartItems.reduce(
-    (total, item) => total + Number(item.price || 0) * item.quantity,
+    (total, item) =>
+      total + Number(item.price || 0) * item.quantity,
     0
   );
 

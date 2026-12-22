@@ -1,3 +1,4 @@
+
 import "./SellerDashboard.css";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -9,7 +10,7 @@ import {
   getToken,
 } from "../services/sellerApi";
 
-// ALL STORE COLLECTIONS
+// COLLECTIONS
 const CATEGORY_OPTIONS = [
   "Men",
   "Women",
@@ -22,46 +23,97 @@ const CATEGORY_OPTIONS = [
   "Lifestyle & Home",
 ];
 
-// SUBCATEGORIES FOR EACH COLLECTION
+// SUBCATEGORIES
 const SUBCATEGORY_OPTIONS = {
   Men: ["T-Shirts", "Shirts", "Jeans", "Trousers", "Jackets"],
   Women: ["Dresses", "Tops", "Bottoms", "Jeans", "Jackets"],
   Kids: ["Clothing", "T-Shirts", "Dresses", "Shoes", "Accessories"],
-  Perfumes: [
-    "Eau de Parfum",
-    "Eau de Toilette",
-    "Body Mist",
-    "Deodorant",
-  ],
-  "Beauty & Skincare": [
-    "Makeup",
-    "Face Care",
-    "Hair Care",
-    "Body Care",
-  ],
+  Perfumes: ["Eau de Parfum", "Eau de Toilette", "Body Mist", "Deodorant"],
+  "Beauty & Skincare": ["Makeup", "Face Care", "Hair Care", "Body Care"],
   Accessories: ["Watches", "Sunglasses", "Jewellery", "Belts"],
-  "Bags & Wallets": [
-    "Handbags",
-    "Backpacks",
-    "Wallets",
-    "Travel Bags",
-  ],
-  Footwear: [
-    "Sneakers",
-    "Heels",
-    "Sandals",
-    "Formal Shoes",
-    "Boots",
-  ],
-  "Lifestyle & Home": [
-    "Candles",
-    "Home Decor",
-    "Room Accessories",
-    "Other",
-  ],
+  "Bags & Wallets": ["Handbags", "Backpacks", "Wallets", "Travel Bags"],
+  Footwear: ["Sneakers", "Heels", "Sandals", "Formal Shoes", "Boots"],
+  "Lifestyle & Home": ["Candles", "Home Decor", "Room Accessories", "Other"],
 };
 
-// EMPTY PRODUCT FORM
+// AVAILABLE SIZES
+const AVAILABLE_SIZES = [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL",
+  "XXL",
+  "XXXL",
+  "Free Size",
+];
+
+// AVAILABLE COLORS
+const AVAILABLE_COLORS = [
+  "Black",
+  "White",
+  "Grey",
+  "Charcoal",
+  "Beige",
+  "Cream",
+  "Brown",
+  "Tan",
+  "Camel",
+  "Chocolate",
+  "Red",
+  "Maroon",
+  "Pink",
+  "Baby Pink",
+  "Hot Pink",
+  "Purple",
+  "Lavender",
+  "Blue",
+  "Navy Blue",
+  "Sky Blue",
+  "Teal",
+  "Green",
+  "Olive Green",
+  "Mint Green",
+  "Yellow",
+  "Mustard",
+  "Orange",
+  "Peach",
+  "Coral",
+  "Wine",
+  "Multicolor",
+];
+
+// AVAILABLE STYLES
+const AVAILABLE_STYLES = [
+  "Regular Fit",
+  "Slim Fit",
+  "Relaxed Fit",
+  "Oversized",
+  "Baggy",
+  "Crop Top",
+  "Cropped",
+  "Straight Fit",
+  "Wide Leg",
+  "Flared",
+  "Skinny Fit",
+  "High Waist",
+  "Low Waist",
+  "Graphic Print",
+  "Printed",
+  "Plain",
+  "Striped",
+  "Checked",
+  "Floral",
+  "Embroidered",
+  "Ribbed",
+  "Knitted",
+  "Puffer",
+  "Vintage",
+  "Casual",
+  "Formal",
+];
+
+// EMPTY FORM
 const emptyForm = {
   name: "",
   description: "",
@@ -69,6 +121,9 @@ const emptyForm = {
   category: "Men",
   subcategory: "T-Shirts",
   stock: "",
+  colors: [],
+  sizes: [],
+  style: [],
   tag: "",
   imageUrl: "",
 };
@@ -78,26 +133,48 @@ const API_ORIGIN = "http://localhost:5000";
 // IMAGE URL HELPER
 function imageSrc(image) {
   if (!image) return "";
-
   if (image.startsWith("http")) return image;
-
   return `${API_ORIGIN}${image}`;
+}
+
+// NORMALIZE OLD AND NEW PRODUCT VALUES
+function toArray(value) {
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter(Boolean);
+  }
+
+  if (typeof value === "string" && value.trim()) {
+    try {
+      const parsed = JSON.parse(value);
+
+      if (Array.isArray(parsed)) {
+        return parsed.map((item) => String(item).trim()).filter(Boolean);
+      }
+    } catch {
+      // Old products may contain comma-separated values.
+    }
+
+    return value.split(",").map((item) => item.trim()).filter(Boolean);
+  }
+
+  return [];
 }
 
 export default function SellerDashboard() {
   const navigate = useNavigate();
 
   const [products, setProducts] = useState([]);
-  const [form, setForm] = useState(emptyForm);
+  const [form, setForm] = useState({ ...emptyForm });
   const [imageFile, setImageFile] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  // CHECK SELLER LOGIN
+  // CHECK LOGIN
   useEffect(() => {
     if (!getToken()) {
       navigate("/seller/login", { replace: true });
@@ -107,21 +184,20 @@ export default function SellerDashboard() {
     loadProducts();
   }, []);
 
-  // LOAD SELLER PRODUCTS
+  // LOAD PRODUCTS
   const loadProducts = async () => {
     try {
       setLoading(true);
-
       const data = await getProducts();
-      setProducts(data);
+      setProducts(Array.isArray(data) ? data : []);
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Unable to load products.");
     } finally {
       setLoading(false);
     }
   };
 
-  // OPEN ADD PRODUCT FORM
+  // OPEN ADD FORM
   const openAddForm = () => {
     setForm({ ...emptyForm });
     setImageFile(null);
@@ -131,15 +207,18 @@ export default function SellerDashboard() {
     setError("");
   };
 
-  // OPEN EDIT PRODUCT FORM
+  // OPEN EDIT FORM
   const openEditForm = (product) => {
     setForm({
       name: product.name || "",
       description: product.description || "",
-      price: product.price || "",
+      price: product.price ?? "",
       category: product.category || "Men",
       subcategory: product.subcategory || "",
       stock: product.stock ?? "",
+      colors: toArray(product.colors ?? product.color),
+      sizes: toArray(product.sizes ?? product.size),
+      style: toArray(product.style),
       tag: product.tag || "",
       imageUrl: product.image || "",
     });
@@ -151,11 +230,10 @@ export default function SellerDashboard() {
     setError("");
   };
 
-  // HANDLE FORM CHANGES
+  // HANDLE NORMAL INPUTS
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    // When collection changes, update its subcategory
     if (name === "category") {
       const subcategories = SUBCATEGORY_OPTIONS[value] || ["Other"];
 
@@ -174,6 +252,22 @@ export default function SellerDashboard() {
     }));
   };
 
+  // HANDLE MULTI-SELECT CHECKBOXES
+  const handleMultiSelect = (field, value) => {
+    setForm((prev) => {
+      const currentValues = prev[field] || [];
+
+      const updatedValues = currentValues.includes(value)
+        ? currentValues.filter((item) => item !== value)
+        : [...currentValues, value];
+
+      return {
+        ...prev,
+        [field]: updatedValues,
+      };
+    });
+  };
+
   // ADD OR UPDATE PRODUCT
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -181,11 +275,32 @@ export default function SellerDashboard() {
     setMessage("");
     setError("");
 
+    if (!form.name.trim()) {
+      setError("Please enter a product name.");
+      return;
+    }
+
+    if (Number(form.price) <= 0 || !Number.isFinite(Number(form.price))) {
+      setError("Please enter a valid price.");
+      return;
+    }
+
+    if (Number(form.stock) < 0 || !Number.isFinite(Number(form.stock))) {
+      setError("Please enter a valid stock quantity.");
+      return;
+    }
+
     try {
+      setSaving(true);
+
       const formData = new FormData();
 
       Object.entries(form).forEach(([key, value]) => {
-        formData.append(key, value);
+        if (Array.isArray(value)) {
+          formData.append(key, JSON.stringify(value));
+        } else {
+          formData.append(key, value);
+        }
       });
 
       if (imageFile) {
@@ -207,7 +322,9 @@ export default function SellerDashboard() {
 
       await loadProducts();
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Unable to save product.");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -221,23 +338,22 @@ export default function SellerDashboard() {
 
     try {
       await deleteProduct(id);
-
       setMessage("Product deleted successfully!");
+      setError("");
       await loadProducts();
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Unable to delete product.");
     }
   };
 
-  // SELLER LOGOUT
+  // LOGOUT
   const handleLogout = () => {
     localStorage.removeItem("sellerToken");
     localStorage.removeItem("sellerName");
-
     navigate("/seller/login", { replace: true });
   };
 
-  // SEARCH PRODUCTS
+  // SEARCH
   const filteredProducts = products.filter((product) =>
     product.name?.toLowerCase().includes(search.toLowerCase())
   );
@@ -248,28 +364,41 @@ export default function SellerDashboard() {
     0
   );
 
-  // TOTAL INVENTORY VALUE
+  // INVENTORY VALUE
   const totalValue = products.reduce(
     (sum, product) =>
-      sum +
-      Number(product.price || 0) *
-        Number(product.stock || 0),
+      sum + Number(product.price || 0) * Number(product.stock || 0),
     0
   );
 
-  // SUBCATEGORIES FOR CURRENT COLLECTION
+  // SUBCATEGORIES
   const currentSubcategories =
     SUBCATEGORY_OPTIONS[form.category] || ["Other"];
 
-  // Keep an older subcategory visible while editing
-  const availableSubcategories = form.subcategory &&
+  const availableSubcategories =
+    form.subcategory &&
     !currentSubcategories.includes(form.subcategory)
       ? [...currentSubcategories, form.subcategory]
       : currentSubcategories;
 
+  // REUSABLE MULTI-SELECT FIELD
+  const renderMultiSelect = (field, options) => (
+    <div className="seller-choice-list">
+      {options.map((option) => (
+        <label className="seller-choice-item" key={option}>
+          <input
+            type="checkbox"
+            checked={form[field].includes(option)}
+            onChange={() => handleMultiSelect(field, option)}
+          />
+          <span>{option}</span>
+        </label>
+      ))}
+    </div>
+  );
+
   return (
     <div className="seller-dashboard">
-
       {/* SIDEBAR */}
       <aside className="seller-sidebar">
         <div className="seller-sidebar-logo">
@@ -298,9 +427,8 @@ export default function SellerDashboard() {
         </button>
       </aside>
 
-      {/* MAIN CONTENT */}
+      {/* MAIN */}
       <main className="seller-main">
-
         <header className="seller-topbar">
           <div>
             <p>SELLER PANEL</p>
@@ -309,29 +437,16 @@ export default function SellerDashboard() {
 
           <div className="seller-profile">
             <div className="seller-avatar">S</div>
-
-            <span>
-              {localStorage.getItem("sellerName") || "Seller"}
-            </span>
+            <span>{localStorage.getItem("sellerName") || "Seller"}</span>
           </div>
         </header>
 
-        {/* SUCCESS AND ERROR MESSAGES */}
-        {message && (
-          <div className="seller-success">
-            {message}
-          </div>
-        )}
+        {/* MESSAGES */}
+        {message && <div className="seller-success">{message}</div>}
+        {error && <div className="seller-error">{error}</div>}
 
-        {error && (
-          <div className="seller-error">
-            {error}
-          </div>
-        )}
-
-        {/* DASHBOARD STATISTICS */}
+        {/* STATISTICS */}
         <section className="seller-stats">
-
           <div className="seller-stat-card">
             <span>Total Products</span>
             <h2>{products.length}</h2>
@@ -346,17 +461,13 @@ export default function SellerDashboard() {
 
           <div className="seller-stat-card">
             <span>Inventory Value</span>
-            <h2>
-              ₹{totalValue.toLocaleString("en-IN")}
-            </h2>
+            <h2>₹{totalValue.toLocaleString("en-IN")}</h2>
             <p>Price × stock</p>
           </div>
-
         </section>
 
-        {/* PRODUCT MANAGEMENT */}
+        {/* PRODUCTS */}
         <section className="seller-products-section">
-
           <div className="seller-products-toolbar">
             <div>
               <h2>Your Products</h2>
@@ -380,22 +491,16 @@ export default function SellerDashboard() {
             onChange={(e) => setSearch(e.target.value)}
           />
 
-          {/* ADD / EDIT PRODUCT FORM */}
+          {/* ADD / EDIT FORM */}
           {showForm && (
             <div className="seller-form-card">
-
-              <h2>
-                {editingId ? "Edit Product" : "Add New Product"}
-              </h2>
+              <h2>{editingId ? "Edit Product" : "Add New Product"}</h2>
 
               <form onSubmit={handleSubmit}>
-
                 <div className="seller-form-grid">
-
-                  {/* PRODUCT NAME */}
+                  {/* NAME */}
                   <div className="seller-form-group">
                     <label>Product Name *</label>
-
                     <input
                       name="name"
                       value={form.name}
@@ -408,7 +513,6 @@ export default function SellerDashboard() {
                   {/* PRICE */}
                   <div className="seller-form-group">
                     <label>Price (₹) *</label>
-
                     <input
                       name="price"
                       type="number"
@@ -422,7 +526,6 @@ export default function SellerDashboard() {
                   {/* COLLECTION */}
                   <div className="seller-form-group">
                     <label>Collection *</label>
-
                     <select
                       name="category"
                       value={form.category}
@@ -430,10 +533,7 @@ export default function SellerDashboard() {
                       required
                     >
                       {CATEGORY_OPTIONS.map((category) => (
-                        <option
-                          key={category}
-                          value={category}
-                        >
+                        <option key={category} value={category}>
                           {category}
                         </option>
                       ))}
@@ -443,29 +543,50 @@ export default function SellerDashboard() {
                   {/* SUBCATEGORY */}
                   <div className="seller-form-group">
                     <label>Subcategory</label>
-
                     <select
                       name="subcategory"
                       value={form.subcategory}
                       onChange={handleChange}
                     >
-                      {availableSubcategories.map(
-                        (subcategory) => (
-                          <option
-                            key={subcategory}
-                            value={subcategory}
-                          >
-                            {subcategory}
-                          </option>
-                        )
-                      )}
+                      {availableSubcategories.map((subcategory) => (
+                        <option key={subcategory} value={subcategory}>
+                          {subcategory}
+                        </option>
+                      ))}
                     </select>
+                  </div>
+
+                  {/* STYLE */}
+                  <div className="seller-form-group seller-full-width">
+                    <label>Style / Fit</label>
+                    <p className="seller-field-hint">
+                      Select all styles that describe this product.
+                    </p>
+                    {renderMultiSelect("style", AVAILABLE_STYLES)}
+                  </div>
+
+                  {/* COLORS */}
+                  <div className="seller-form-group seller-full-width">
+                    <label>Available Colors</label>
+                    <p className="seller-field-hint">
+                      Select every color available for this product.
+                    </p>
+                    {renderMultiSelect("colors", AVAILABLE_COLORS)}
+                  </div>
+
+                  {/* SIZES */}
+                  <div className="seller-form-group seller-full-width">
+                    <label>Available Sizes</label>
+                    <p className="seller-field-hint">
+                      Select all available sizes. Leave blank if the product
+                      does not have sizes.
+                    </p>
+                    {renderMultiSelect("sizes", AVAILABLE_SIZES)}
                   </div>
 
                   {/* STOCK */}
                   <div className="seller-form-group">
                     <label>Stock Quantity *</label>
-
                     <input
                       name="stock"
                       type="number"
@@ -476,10 +597,9 @@ export default function SellerDashboard() {
                     />
                   </div>
 
-                  {/* PRODUCT TAG */}
+                  {/* TAG */}
                   <div className="seller-form-group">
                     <label>Product Tag</label>
-
                     <select
                       name="tag"
                       value={form.tag}
@@ -492,13 +612,11 @@ export default function SellerDashboard() {
                       <option value="SALE">SALE</option>
                     </select>
                   </div>
-
                 </div>
 
                 {/* DESCRIPTION */}
                 <div className="seller-form-group">
                   <label>Description</label>
-
                   <textarea
                     name="description"
                     rows="4"
@@ -511,7 +629,6 @@ export default function SellerDashboard() {
                 {/* IMAGE UPLOAD */}
                 <div className="seller-form-group">
                   <label>Upload Product Image</label>
-
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
@@ -519,16 +636,12 @@ export default function SellerDashboard() {
                       setImageFile(e.target.files?.[0] || null)
                     }
                   />
-
-                  <small>
-                    JPG, PNG or WEBP — maximum 3 MB.
-                  </small>
+                  <small>JPG, PNG or WEBP — maximum 3 MB.</small>
                 </div>
 
                 {/* IMAGE URL */}
                 <div className="seller-form-group">
                   <label>Or paste an image URL</label>
-
                   <input
                     name="imageUrl"
                     value={form.imageUrl}
@@ -537,7 +650,6 @@ export default function SellerDashboard() {
                   />
                 </div>
 
-                {/* SELECTED IMAGE */}
                 {imageFile && (
                   <p className="seller-file-selected">
                     Selected: {imageFile.name}
@@ -553,37 +665,38 @@ export default function SellerDashboard() {
                   />
                 )}
 
-                {/* FORM BUTTONS */}
+                {/* BUTTONS */}
                 <div className="seller-form-actions">
-
                   <button
                     type="submit"
                     className="seller-save-btn"
+                    disabled={saving}
                   >
-                    {editingId
-                      ? "UPDATE PRODUCT"
-                      : "SAVE PRODUCT"}
+                    {saving
+                      ? "SAVING..."
+                      : editingId
+                        ? "UPDATE PRODUCT"
+                        : "SAVE PRODUCT"}
                   </button>
 
                   <button
                     type="button"
                     className="seller-cancel-btn"
-                    onClick={() => setShowForm(false)}
+                    onClick={() => {
+                      setShowForm(false);
+                      setError("");
+                    }}
                   >
                     CANCEL
                   </button>
-
                 </div>
-
               </form>
             </div>
           )}
 
-          {/* PRODUCTS TABLE */}
+          {/* PRODUCT TABLE */}
           {loading ? (
-            <p className="seller-loading">
-              Loading products...
-            </p>
+            <p className="seller-loading">Loading products...</p>
           ) : filteredProducts.length === 0 ? (
             <div className="seller-empty">
               <h3>No products found</h3>
@@ -591,9 +704,7 @@ export default function SellerDashboard() {
             </div>
           ) : (
             <div className="seller-table-wrapper">
-
               <table className="seller-table">
-
                 <thead>
                   <tr>
                     <th>Product</th>
@@ -606,79 +717,88 @@ export default function SellerDashboard() {
                 </thead>
 
                 <tbody>
-                  {filteredProducts.map((product) => (
-                    <tr key={product.id}>
+                  {filteredProducts.map((product) => {
+                    const productStyles = toArray(product.style);
+                    const productColors = toArray(
+                      product.colors ?? product.color
+                    );
+                    const productSizes = toArray(
+                      product.sizes ?? product.size
+                    );
 
-                      {/* PRODUCT */}
-                      <td>
-                        <div className="seller-table-product">
+                    return (
+                      <tr key={product.id}>
+                        <td>
+                          <div className="seller-table-product">
+                            {product.image ? (
+                              <img
+                                src={imageSrc(product.image)}
+                                alt={product.name}
+                              />
+                            ) : (
+                              <div className="seller-no-image">
+                                No image
+                              </div>
+                            )}
+                            <span>{product.name}</span>
+                          </div>
+                        </td>
 
-                          {product.image ? (
-                            <img
-                              src={imageSrc(product.image)}
-                              alt={product.name}
-                            />
-                          ) : (
-                            <div className="seller-no-image">
-                              No image
-                            </div>
+                        <td>
+                          {product.category}
+                          {product.subcategory
+                            ? ` / ${product.subcategory}`
+                            : ""}
+
+                          {(productStyles.length ||
+                            productColors.length ||
+                            productSizes.length) > 0 && (
+                            <small
+                              style={{
+                                display: "block",
+                                marginTop: "5px",
+                                color: "#888",
+                              }}
+                            >
+                              {[
+                                productStyles.join(", "),
+                                productColors.join(", "),
+                                productSizes.join(", "),
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </small>
                           )}
+                        </td>
 
-                          <span>{product.name}</span>
+                        <td>
+                          ₹{Number(product.price).toLocaleString("en-IN")}
+                        </td>
 
-                        </div>
-                      </td>
+                        <td>{product.stock}</td>
+                        <td>{product.tag || "—"}</td>
 
-                      {/* CATEGORY */}
-                      <td>
-                        {product.category}
-                        {product.subcategory
-                          ? ` / ${product.subcategory}`
-                          : ""}
-                      </td>
+                        <td>
+                          <div className="seller-action-buttons">
+                            <button onClick={() => openEditForm(product)}>
+                              Edit
+                            </button>
 
-                      {/* PRICE */}
-                      <td>
-                        ₹
-                        {Number(product.price).toLocaleString(
-                          "en-IN"
-                        )}
-                      </td>
-
-                      {/* STOCK */}
-                      <td>{product.stock}</td>
-
-                      {/* TAG */}
-                      <td>{product.tag || "—"}</td>
-
-                      {/* ACTIONS */}
-                      <td>
-                        <div className="seller-action-buttons">
-
-                          <button
-                            onClick={() => openEditForm(product)}
-                          >
-                            Edit
-                          </button>
-
-                          <button
-                            className="delete"
-                            onClick={() => handleDelete(product.id)}
-                          >
-                            Delete
-                          </button>
-
-                        </div>
-                      </td>
-
-                    </tr>
-                  ))}
+                            <button
+                              className="delete"
+                              onClick={() => handleDelete(product.id)}
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
-
               </table>
             </div>
           )}
-
         </section>
       </main>
     </div>

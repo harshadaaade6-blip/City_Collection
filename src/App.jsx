@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Nav from "./components/Nav";
@@ -26,6 +25,8 @@ import UserProfile from "./pages/UserProfile";
 
 import CustomerProtectedRoute from "./components/CustomerProtectedRoute";
 import SellerProtectedRoute from "./components/SellerProtectedRoute";
+
+import SearchResults from "./pages/SearchResults";
 
 function App() {
   return (
@@ -94,6 +95,7 @@ function App() {
             </div>
           }
         />
+        <Route path="/search" element={<SearchResults />} />
       </Routes>
     </BrowserRouter>
   );
